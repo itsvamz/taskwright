@@ -159,18 +159,22 @@ flex-direction:column;gap:3px}}.gate small{{color:var(--mut)}}.gate code{{font-s
 ul.ideas{{padding-left:18px}}ul.ideas li{{margin:6px 0}}
 table{{border-collapse:collapse;width:100%;background:#fff}}td,th{{border:1px solid var(--line);
 padding:8px 10px;text-align:left;vertical-align:top}}
+nav{{position:sticky;top:0;z-index:9;background:#0f172acc;backdrop-filter:blur(8px);
+padding:10px 20px;text-align:center}}nav a{{color:#e2e8f0;text-decoration:none;margin:0 12px;font-size:14px;
+font-weight:500}}nav a:hover{{color:#fff}}h2{{scroll-margin-top:60px}}
 summary{{cursor:pointer;font-weight:600;color:var(--acc)}}
 </style></head><body>
+<nav><a href="#how">How it works</a><a href="#graph">Factory graph</a><a href="#tasks">Tasks &amp; checks</a><a href="#ideas">Ideas</a><a href="#ai">AI &amp; infra</a><a href="#run">Run it</a></nav>
 <header class="hero"><div>
 <h1>AI coding benchmarks are leaking.<br>We make fresh ones, and prove they're fair.</h1>
 <p>Taskwright is an automated factory that reads a real repository (pallets/click 8.5.1), invents
 new features that don't exist upstream, and turns each one into a Harbor 0.25 task package:
 a spec, hidden tests and a reference solution. Every package must pass 7 automatic checks.</p>
-<a class="btn" href="{REPO_URL}">Source code</a><a class="btn" href="#tasks">See a task</a>
+<a class="btn" href="{REPO_URL}">Source code</a><a class="btn" href="#tasks">See a task</a><a class="btn" href="#graph">How a task is made ↓</a>
 </div></header>
 <main>
 
-<h2>How it works</h2>
+<h2 id="how">How it works</h2>
 <div class="grid">
  <div class="card"><h3>1 · Invent</h3>A local open-weight model proposes features. A deterministic
  novelty guard rejects anything that already exists in Click, including upstream <code>main</code>.</div>
@@ -180,7 +184,7 @@ a spec, hidden tests and a reference solution. Every package must pass 7 automat
  scores 1, results repeat, planted bugs get caught, and more. A task that fails any gate is dropped.</div>
 </div>
 
-<h2>The factory graph</h2>
+<h2 id="graph">The factory graph</h2>
 <p class="muted">Drawn from the compiled LangGraph state machine in
 <code>src/taskwright/graph.py</code>, so the diagram is the code. Dashed edges are decisions:
 a failed step or a rejected task moves on to the next idea.</p>
@@ -191,7 +195,7 @@ a failed step or a rejected task moves on to the next idea.</p>
 Reward: any existing test broken gives 0, otherwise the share of hidden feature tests passing.</p>
 {task_html}
 
-<h2>Explainable by design</h2>
+<h2 id="ideas">Explainable by design</h2>
 <p class="muted">Every idea the model proposes is kept with the reason it was accepted or rejected
 ({len(idea_rows)} unique ideas across {n_runs} runs).</p>
 <div class="grid">
@@ -199,7 +203,7 @@ Reward: any existing test broken gives 0, otherwise the share of hidden feature 
  <div class="card"><h3>Rejected ({len(rejected)})</h3><ul class="ideas">{''.join(map(idea_li, rejected[:12]))}</ul></div>
 </div>
 
-<h2>AI &amp; infrastructure</h2>
+<h2 id="ai">AI &amp; infrastructure</h2>
 <div class="grid">
  <div class="card stat"><b>qwen2.5-coder:3b</b>open-weight, run locally by Ollama</div>
  <div class="card stat"><b>{use['calls']}</b>model calls logged</div>
@@ -216,7 +220,7 @@ Reward: any existing test broken gives 0, otherwise the share of hidden feature 
 <tr><td>Dashboard</td><td>Streamlit (local); this static page on Vercel</td></tr>
 </table>
 
-<h2>Run it yourself</h2>
+<h2 id="run">Run it yourself</h2>
 <div class="card"><pre>git clone {REPO_URL} &amp;&amp; cd taskwright
 uv sync &amp;&amp; uv tool install "harbor==0.25.*"
 make baseline &amp;&amp; make validate      # nop 0.0, oracle 1.0 on every task
