@@ -1,0 +1,26 @@
+[
+  {
+    "slug": "param-type",
+    "title": "Variation axis: A-param-type - New parameter type",
+    "axis": "A-param-type",
+    "motivation": "Provides a flexible way to define parameter types that can be used with Click's parameter system, supporting custom conversion logic and validation.",
+    "public_api": "class VariationParamType(ParamType): __init__(self, param: str, type: type = None) -> None",
+    "behaviour_rules": [
+      "A value is converted to the expected type by calling the `convert` method of the type, which must be implemented in the subclass.",
+      "The `convert` method must accept a string input and return the corresponding value in the target type.",
+      "For example, a 'param-type' can be used for a string that should be transformed to a float, or validated against a list of values."
+    ],
+    "edge_cases": [
+      "Invalid input like 'invalid_value' fails with the message: 'Invalid value: invalid_value'",
+      "Other invalid inputs like 'not_a_number' fail with the message: 'Invalid value: not_a_number'"
+    ],
+    "files_likely_touched": [
+      "click/__init__.py",
+      "click/param_type.py"
+    ],
+    "difficulty_guess": "medium",
+    "new_names": [
+      "VariationParamType"
+    ]
+  }
+]

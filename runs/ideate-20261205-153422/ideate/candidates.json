@@ -1,0 +1,32 @@
+[
+  {
+    "axis": "A-param-type",
+    "attempt": 0,
+    "accepted": true,
+    "reason": "novel",
+    "new_names": [
+      "EnumParamType"
+    ],
+    "idea": {
+      "slug": "EnumParamType",
+      "title": "Enum Param Type",
+      "motivation": "Allow specifying a parameter that can only take values from a predefined enumeration.",
+      "public_api": "class EnumParamType(ParamType): pass",
+      "behaviour_rules": [
+        "Subclass ParamType and implement convert() to validate and convert the input to the correct enum value.",
+        "Optional: Implement shell_complete() for shell completion.",
+        "Optional: Implement get_metavar() to provide a meaningful metavar for the parameter.",
+        "Optional: Implement to_info_dict() for additional information about the parameter."
+      ],
+      "edge_cases": [
+        "Raise BadParameter if the input does not match any enum value.",
+        "Convert the input to the corresponding enum value."
+      ],
+      "files_likely_touched": [
+        "click/param_types.py",
+        "click/__init__.py"
+      ],
+      "difficulty_guess": "medium"
+    }
+  }
+]

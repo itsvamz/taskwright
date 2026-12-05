@@ -1,0 +1,13 @@
+{
+  "workdir": "/app",
+  "pytest_args": [
+    "-p",
+    "no:randomly",
+    "-p",
+    "no:cacheprovider",
+    "-q"
+  ],
+  "feature_test_files": [
+    "tests/test_feature_duration_type.py"
+  ]
+}

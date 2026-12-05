@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Taskwright · fresh, provably fair coding tasks</title>
+<style>
+:root{--ink:#0f172a;--mut:#64748b;--line:#e2e8f0;--acc:#4f46e5;--bg:#f8fafc}
+*{box-sizing:border-box}body{margin:0;font:16px/1.55 system-ui,-apple-system,Segoe UI,sans-serif;
+color:var(--ink);background:var(--bg)}
+main{max-width:1040px;margin:auto;padding:0 20px 80px}
+header.hero{background:linear-gradient(135deg,#1e1b4b,#4338ca);color:#fff;padding:64px 20px}
+header.hero div{max-width:1040px;margin:auto}h1{font-size:40px;line-height:1.15;margin:0 0 12px}
+header p{font-size:19px;opacity:.9;max-width:720px}h2{margin:56px 0 8px}
+.btn{display:inline-block;background:#fff;color:#312e81;padding:10px 18px;border-radius:10px;
+font-weight:600;text-decoration:none;margin-right:8px}.muted{color:var(--mut)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:12px 0}
+.card h3{margin:0 0 6px}.pill{background:#dcfce7;color:#166534;border-radius:99px;padding:2px 10px;
+font-size:13px;vertical-align:middle}
+.gates{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:14px 0}
+.gate{border-radius:10px;padding:10px 12px;border:1px solid var(--line);display:flex;
+flex-direction:column;gap:3px}.gate small{color:var(--mut)}.gate code{font-size:12px}
+.pass{background:#f0fdf4;border-color:#bbf7d0}.fail{background:#fef2f2;border-color:#fecaca}
+.warn{background:#fffbeb;border-color:#fde68a}.none{background:#f8fafc}
+.stat b{font-size:28px;display:block}code{font-family:ui-monospace,Menlo,monospace}
+.md{border-top:1px solid var(--line);margin-top:10px;padding-top:6px}
+.md pre{background:#0f172a;color:#e2e8f0;padding:12px;border-radius:8px;overflow:auto}
+ul.ideas{padding-left:18px}ul.ideas li{margin:6px 0}
+table{border-collapse:collapse;width:100%;background:#fff}td,th{border:1px solid var(--line);
+padding:8px 10px;text-align:left;vertical-align:top}
+summary{cursor:pointer;font-weight:600;color:var(--acc)}
+</style></head><body>
+<header class="hero"><div>
+<h1>AI coding benchmarks are leaking.<br>We make fresh ones, and prove they're fair.</h1>
+<p>Taskwright is an automated factory that reads a real repository (pallets/click 8.5.1), invents
+new features that don't exist upstream, and turns each one into a Harbor 0.25 task package:
+a spec, hidden tests and a reference solution. Every package must pass 7 automatic checks.</p>
+<a class="btn" href="https://github.com/itsvamz/taskwright">Source code</a><a class="btn" href="#tasks">See a task</a>
+</div></header>
+<main>
+
+<h2>How it works</h2>
+<div class="grid">
+ <div class="card"><h3>1 · Invent</h3>A local open-weight model proposes features. A deterministic
+ novelty guard rejects anything that already exists in Click, including upstream <code>main</code>.</div>
+ <div class="card"><h3>2 · Build the exam</h3>The model writes <code>instruction.md</code>, code and
+ hidden tests. Docker runs them, and a repair loop feeds errors back until they pass.</div>
+ <div class="card"><h3>3 · Prove it's fair</h3>Seven gates: doing nothing scores 0, the answer key
+ scores 1, results repeat, planted bugs get caught, and more. A task that fails any gate is dropped.</div>
+</div>
+
+<h2>The factory graph</h2>
+<p class="muted">Drawn from the compiled LangGraph state machine in
+<code>src/taskwright/graph.py</code>, so the diagram is the code. Dashed edges are decisions:
+a failed step or a rejected task moves on to the next idea.</p>
+<div class="card"><pre class="mermaid">---
+config:
+  flowchart:
+    curve: linear
+---
+graph TD;
+	__start__([&lt;p&gt;__start__&lt;/p&gt;]):::first
+	learn(learn)
+	invent(invent)
+	specify(specify)
+	build(build)
+	package(package)
+	prove(prove)
+	calibrate(calibrate)
+	record(record)
+	__end__([&lt;p&gt;__end__&lt;/p&gt;]):::last
+	__start__ --&gt; learn;
+	build -.-&gt; package;
+	build -.-&gt; record;
+	calibrate --&gt; record;
+	invent -.-&gt; __end__;
+	invent -.-&gt; specify;
+	learn --&gt; invent;
+	package --&gt; prove;
+	prove -.-&gt; calibrate;
+	prove -.-&gt; record;
+	record -.-&gt; __end__;
+	record -.-&gt; specify;
+	specify -.-&gt; build;
+	specify -.-&gt; record;
+	classDef default fill:#f2f0ff,line-height:1.2
+	classDef first fill-opacity:0
+	classDef last fill:#bfb6fc
+</pre></div>
+
+<h2 id="tasks">Task packages</h2>
+<p class="muted">Base commit <code>cf19179e8e2fd54c601378cec9e0d21bb12b6fb1</code> (tag 8.5.1).
+Reward: any existing test broken gives 0, otherwise the share of hidden feature tests passing.</p>
+
+<article class="card">
+  <h3><code>click-duration-type</code> <span class="pill">7/7 checks</span></h3>
+  <p class="muted">38 hidden feature tests · 2,434 existing tests must keep
+  passing · <a href="https://github.com/itsvamz/taskwright/tree/main/tasks/click-duration-type">open package</a></p>
+  <div class="gates"><div class="gate pass"><b>G1 · Correct format</b><small>harbor lint: every Harbor 0.25 rule</small><code>0 findings</code></div><div class="gate pass"><b>G2 · Doing nothing scores 0</b><small>harbor run -a nop must give reward 0.0</small><code>reward 0.0</code></div><div class="gate pass"><b>G3 · Answer key scores 100%</b><small>harbor run -a oracle must give reward 1.0</small><code>reward 1.0</code></div><div class="gate pass"><b>G4 · Same result every time</b><small>nop + oracle repeated 3x, tests shuffled</small><code>harbor rewards [0.0, 1.0, 0.0, 1.0, 0.0, 1.0]; order check ok</code></div><div class="gate pass"><b>G5 · Catches wrong answers</b><small>planted bugs in the solution must fail the tests</small><code>kill rate 1.0 (24/24, 0 errors); wrong impls killed 3/3 valid</code></div><div class="gate warn"><b>G6 · Spec is enough on its own</b><small>a model solves from instruction.md only</small><code>reward 0.0: inconclusive: solver could not produce working code</code></div><div class="gate pass"><b>G7 · Passes a reviewer checklist</b><small>Harbor&#x27;s default rubric, local judge</small><code>10/11 pass; failed []</code></div></div>
+  <details><summary>Read the question the AI agent sees (instruction.md)</summary>
+  <div class="md" data-md="# Add a `Duration` parameter type to Click
+
+## Background
+
+Command-line tools often take time spans: timeouts, retry intervals, cache lifetimes. Today Click users have to accept a plain number and decide on a unit themselves, or write their own `ParamType`. Add a built-in `Duration` type that turns human-friendly strings such as `90s`, `1h30m` or `2d` into `datetime.timedelta` objects.
+
+## Public API
+
+- A new class `click.types.Duration`, also exported as `click.Duration`.
+- Constructor: `Duration(min: datetime.timedelta | None = None, max: datetime.timedelta | None = None)`.
+- It is a `click.ParamType` whose `name` is `&quot;duration&quot;`, so options using it show the metavar `DURATION` in `--help` (for example `--timeout DURATION`).
+
+## Accepted values
+
+1. Any `datetime.timedelta` instance, including a negative or zero one, is returned unchanged (the same object), after the bounds check in rule 7.
+2. A string is one or more `&lt;number&gt;&lt;unit&gt;` segments with **no separators** between them. The units are, in this order:
+   `w` (weeks), `d` (days), `h` (hours), `m` (minutes), `s` (seconds), `ms` (milliseconds).
+3. Each unit may appear **at most once** and units must appear **in the order listed above**. For example `1w2d3h4m5s6ms` is valid, `30m1h` and `1h1h` are not.
+4. A number is a non-negative integer or decimal, such as `5` or `1.5`. Negative numbers, signs and malformed numbers such as `1.5.2` are invalid.
+5. A string that is only a number (no unit), such as `45` or `2.5`, means that many **seconds**.
+6. Units are lower case only (`1H` is invalid). Leading and trailing whitespace is ignored, but whitespace inside the value is not allowed (`1h 30m` is invalid). An empty or whitespace-only string is invalid. `0s` is valid and means a zero duration.
+
+Examples: `90s` → 90 seconds, `1h30m` → 5400 seconds, `250ms` → 0.25 seconds, `1.5h` → 90 minutes.
+
+## Bounds
+
+7. `min` and `max` are inclusive limits and apply to every converted value, including `timedelta` inputs. A value equal to a bound is accepted.
+
+## Errors
+
+Use the normal `ParamType.fail` mechanism (raising `click.BadParameter`), with these exact messages. `{value!r}` is the Python `repr` of the original input; durations and bounds are formatted with `str()` of the `timedelta` (for example `0:00:30`):
+
+- Invalid value: `{value!r} is not a valid duration.`
+  On the command line this shows as, for example:
+  `Error: Invalid value for &#x27;--timeout&#x27;: &#x27;soon&#x27; is not a valid duration.`
+- Below `min`: `{duration} is shorter than the minimum of {min}.` (for example `0:00:29 is shorter than the minimum of 0:00:30.`)
+- Above `max`: `{duration} is longer than the maximum of {max}.` (for example `1:00:01 is longer than the maximum of 1:00:00.`)
+
+## Introspection
+
+- `Duration(...).to_info_dict()` returns the standard keys plus `min` and `max`, for example:
+  `{&quot;param_type&quot;: &quot;Duration&quot;, &quot;name&quot;: &quot;duration&quot;, &quot;min&quot;: timedelta(seconds=1), &quot;max&quot;: None}`.
+- `repr(Duration())` is `&quot;Duration&quot;`.
+
+## Out of scope
+
+Shell completion for durations, negative duration strings (see rule 4), and units other than those listed above.
+"></div></details>
+</article>
+
+<h2>Explainable by design</h2>
+<p class="muted">Every idea the model proposes is kept with the reason it was accepted or rejected
+(30 unique ideas across 7 runs).</p>
+<div class="grid">
+ <div class="card"><h3>Kept (4)</h3><ul class="ideas"><li><code>color-code-type</code> <span class='muted'>A-param-type</span><br><small>novel</small></li><li><code>click-help-renderer</code> <span class='muted'>C-help-rendering</span><br><small>novel</small></li><li><code>interactive-prompter</code> <span class='muted'>E-interactive-io</span><br><small>novel</small></li><li><code>EnumParamType</code> <span class='muted'>A-param-type</span><br><small>novel</small></li></ul></div>
+ <div class="card"><h3>Rejected (26)</h3><ul class="ideas"><li><code>range-type</code> <span class='muted'>A-param-type</span><br><small>the slug must name the capability (e.g. &#x27;duration-type&#x27;, not &#x27;param-type&#x27;)</small></li><li><code>cross-parameter-validation-rule</code> <span class='muted'>B-cross-parameter-rule</span><br><small>the slug must name the capability (e.g. &#x27;duration-type&#x27;, not &#x27;param-type&#x27;)</small></li><li><code>b-cross-argument-validation</code> <span class='muted'>B-cross-parameter-rule</span><br><small>the slug must name the capability (e.g. &#x27;duration-type&#x27;, not &#x27;param-type&#x27;)</small></li><li><code>cross-parameter-validation</code> <span class='muted'>B-cross-parameter-rule</span><br><small>too vague: give at least 3 concrete behaviour rules; give at least 2 edge cases</small></li><li><code>configurable-defaults</code> <span class='muted'>D-defaults-and-config</span><br><small>adds no new public name (names in the API text already exist in click: Option); propose a feature that adds a new class, function or keyword argument</small></li><li><code>config-context-defaults</code> <span class='muted'>D-defaults-and-config</span><br><small>click already has AbstractContextManager, Context, contextmanager, pop_context in core.py (concept &#x27;context&#x27;); pick a capability Click lacks</small></li><li><code>completion-info</code> <span class='muted'>F-completion-introspection</span><br><small>the slug must name the capability (e.g. &#x27;duration-type&#x27;, not &#x27;param-type&#x27;)</small></li><li><code>command-line-json</code> <span class='muted'>F-completion-introspection</span><br><small>too vague: public_api must give real signatures with parameters</small></li><li><code>shell-completion-introspection</code> <span class='muted'>F-completion-introspection</span><br><small>the slug must name the capability (e.g. &#x27;duration-type&#x27;, not &#x27;param-type&#x27;)</small></li><li><code>click-completion-introspection</code> <span class='muted'>F-completion-introspection</span><br><small>the slug must name the capability (e.g. &#x27;duration-type&#x27;, not &#x27;param-type&#x27;)</small></li><li><code>float-range-exclude</code> <span class='muted'>A-param-type</span><br><small>click may already support &#x27;float&#x27; (types.py says: &quot;_FloatValueT = t.TypeVar(&quot;_FloatValueT&quot;, bound=float)&quot;); pick a capability Click lacks</small></li><li><code>duration-type</code> <span class='muted'>A-param-type</span><br><small>a task with slug &#x27;duration-type&#x27; already exists</small></li></ul></div>
+</div>
+
+<h2>AI &amp; infrastructure</h2>
+<div class="grid">
+ <div class="card stat"><b>qwen2.5-coder:3b</b>open-weight, run locally by Ollama</div>
+ <div class="card stat"><b>136</b>model calls logged</div>
+ <div class="card stat"><b>320,325</b>tokens (275,101 in / 45,224 out)</div>
+ <div class="card stat"><b>$0</b>no paid API, no keys</div>
+</div>
+<table>
+<tr><th>Layer</th><th>Tool</th></tr>
+<tr><td>Orchestration</td><td>LangGraph state machine, Typer CLI</td></tr>
+<tr><td>Model</td><td>Ollama + qwen2.5-coder:3b with JSON-schema constrained output (Pydantic)</td></tr>
+<tr><td>Task format &amp; grading</td><td>Harbor 0.25 (lint, nop, oracle), pytest inside Docker</td></tr>
+<tr><td>Isolation</td><td>Docker (Colima on macOS); grading runs with no network</td></tr>
+<tr><td>Test quality</td><td>Mutation testing on the reference solution</td></tr>
+<tr><td>Dashboard</td><td>Streamlit (local); this static page on Vercel</td></tr>
+</table>
+
+<h2>Run it yourself</h2>
+<div class="card"><pre>git clone https://github.com/itsvamz/taskwright &amp;&amp; cd taskwright
+uv sync &amp;&amp; uv tool install "harbor==0.25.*"
+make baseline &amp;&amp; make validate      # nop 0.0, oracle 1.0 on every task
+ollama pull qwen2.5-coder:3b
+uv run taskwright factory 5          # ideate, spec, build, package, gates</pre>
+See the README and TECHNICAL.md in the repository for details.</div>
+</main>
+<script type="module">
+import { marked } from "https://cdn.jsdelivr.net/npm/marked@15/lib/marked.esm.js";
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+document.querySelectorAll(".md").forEach(el => el.innerHTML = marked.parse(el.dataset.md));
+mermaid.initialize({ startOnLoad: false, theme: "neutral" });
+await mermaid.run({ querySelector: ".mermaid" });
+</script>
+</body></html>

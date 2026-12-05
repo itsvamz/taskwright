@@ -1,0 +1,100 @@
+[
+  {
+    "axis": "A-param-type",
+    "attempt": 0,
+    "accepted": false,
+    "reason": "duplicates an existing task (names: inclusive)",
+    "new_names": [
+      "RangeType",
+      "min_value",
+      "max_value",
+      "inclusive"
+    ],
+    "idea": {
+      "slug": "range-type",
+      "title": "Range parameter type for integers and floats",
+      "motivation": "Adds a new parameter type that restricts a value to a range of integers or floats.",
+      "public_api": "class RangeType(click.ParamType): __init__(self, min_value: int | float = None, max_value: int | float = None, inclusive: bool = True)",
+      "behaviour_rules": [
+        "RangeType(min_value=0, max_value=100) converts '50' to 50",
+        "RangeType(min_value=-100, max_value=0) converts '-50' to -50",
+        "RangeType(min_value=10, max_value=100) fails with '0' as it is less than min_value",
+        "RangeType(min_value=None, max_value=100) converts '100' to 100",
+        "RangeType(min_value=10, max_value=None) converts '200' to 200"
+      ],
+      "edge_cases": [
+        "RangeType(min_value=10, max_value=100) fails with '-10' as it is less than min_value",
+        "RangeType(min_value=None, max_value=100) fails with '200' as it is greater than max_value"
+      ],
+      "files_likely_touched": [
+        "click/__init__.py",
+        "click/core.py",
+        "tests/test_param_types.py"
+      ],
+      "difficulty_guess": ".5"
+    }
+  },
+  {
+    "axis": "A-param-type",
+    "attempt": 1,
+    "accepted": false,
+    "reason": "click may already support 'float' (types.py says: \"_FloatValueT = t.TypeVar(\"_FloatValueT\", bound=float)\"); pick a capability Click lacks",
+    "new_names": [
+      "include_min",
+      "include_max"
+    ],
+    "idea": {
+      "slug": "float-ranges",
+      "title": "Add `FloatRange` with inclusive bounds",
+      "motivation": "Allow specifying inclusive ranges for float values, similar to `IntRange` but for floats.",
+      "public_api": "class FloatRange(FloatRange): __init__(self, min: float = float('-inf'), max: float = float('inf'), include_min: bool = True, include_max: bool = True)",
+      "behaviour_rules": [
+        "'-3.0' converts to -3.0",
+        "'-3.0' with `include_min=False` fails with the message: 'Value must be greater than or equal to -3.0'",
+        "'5.0' with `include_max=False` fails with the message: 'Value must be less than or equal to 5.0'",
+        "'3.0' with `include_min=False` and `include_max=False` fails with the message: 'Value must be greater than or equal to 3.0 and less than or equal to 5.0'"
+      ],
+      "edge_cases": [
+        "'-inf' with `include_min=False` fails with the message: 'Value must be greater than or equal to -inf'",
+        "'inf' with `include_max=False` fails with the message: 'Value must be less than or equal to inf'"
+      ],
+      "files_likely_touched": [
+        "click/__init__.py",
+        "click/ranges.py",
+        "tests/test_ranges.py"
+      ],
+      "difficulty_guess": "Medium"
+    }
+  },
+  {
+    "axis": "A-param-type",
+    "attempt": 2,
+    "accepted": false,
+    "reason": "adds no new public name (names in the API text already exist in click: FloatRange, __init__, min, max); propose a feature that adds a new class, function or keyword argument",
+    "new_names": [],
+    "idea": {
+      "slug": "float-range",
+      "title": "Add a parameter type to restrict a FLOAT value to a range of accepted values",
+      "motivation": "Click currently lacks a way to restrict a FLOAT parameter to a specific range of values. This feature will enable more precise control over FLOAT input validation.",
+      "public_api": "class FloatRange(click.ParamType): __init__(self, min: Optional[float] = None, max: Optional[float] = None, ge: Optional[float] = None, le: Optional[float] = None)",
+      "behaviour_rules": [
+        "A FLOAT input of '3.5' converts to the exact value 3.5",
+        "A FLOAT input of '10.0' converts to the exact value 10.0",
+        "A FLOAT input of '5.0' converts to the exact value 5.0",
+        "A FLOAT input of '2.0' fails with the message: 'Value must be at least 3.0'",
+        "A FLOAT input of '7.0' fails with the message: 'Value must be at most 10.0'",
+        "A FLOAT input of '4.0' fails with the message: 'Value must be at least 3.0 and at most 10.0'"
+      ],
+      "edge_cases": [
+        "'-10.0' fails with the message: 'Value must be at least 3.0'",
+        "'15.0' fails with the message: 'Value must be at most 10.0'",
+        "'6.0' fails with the message: 'Value must be at least 3.0 and at most 10.0'"
+      ],
+      "files_likely_touched": [
+        "click/paramtype.py",
+        "tests/test_paramtype.py"
+      ],
+      "difficulty_guess": "L"
+    }
+  }
+]

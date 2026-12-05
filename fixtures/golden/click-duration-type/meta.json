@@ -1,0 +1,6 @@
+{
+  "title": "Add a Duration parameter type that parses '1h30m'-style values into datetime.timedelta.",
+  "keywords": ["click", "python", "feature", "param-type", "parsing"],
+  "axis": "A-param-type",
+  "note": "Golden fixture hand-written by the team to calibrate the pipeline. Submitted tasks are generated."
+}

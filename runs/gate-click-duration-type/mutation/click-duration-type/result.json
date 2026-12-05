@@ -1,0 +1,55 @@
+{
+  "mutation": {
+    "candidates": 26,
+    "run": 24,
+    "killed": 24,
+    "survived": [],
+    "errors": 0,
+    "kill_rate": 1.0,
+    "passes": true
+  },
+  "wrong_implementations": {
+    "results": [
+      {
+        "kind": "an off-by-one or wrong boundary (< vs <=) in a range or length check",
+        "flaw": "In the `convert` method of the `Duration` class, the check for `self.min` is `duration < self.min` instead of `duration <= self.min`. This means that any duration that is exactly equal to `self.min` will be rejected.",
+        "attempts": 2,
+        "status": "invalid",
+        "why": "edit 1: search text not found in src/click/types.py; copy it verbatim from the file, including indentation"
+      },
+      {
+        "kind": "a missed edge case: one documented invalid input is accepted instead of rejected",
+        "flaw": "The `_parse` method does not handle cases where the input string contains multiple units with the same value, which is not allowed according to the specification.",
+        "attempts": 1,
+        "status": "killed",
+        "reward": 0.9474
+      },
+      {
+        "kind": "wrong precedence or ordering between two documented rules",
+        "flaw": "The `Duration` class's `_parse` method incorrectly checks for bare numbers before matching the full pattern. This means that if a string consists only of a number without any units (e.g., `45`), it will be treated as a bare number and converted to a `timedelta` of 45 seconds, which is incorrect.",
+        "attempts": 1,
+        "status": "killed",
+        "reward": 0.5
+      },
+      {
+        "kind": "a wrong user-facing error message (different wording than the specification)",
+        "flaw": "The error message for invalid values is incorrect. The correct message should be 'Invalid value: {value!r} is not a valid duration.'",
+        "attempts": 2,
+        "status": "invalid",
+        "why": "edit 1: search text not found in src/click/types.py; copy it verbatim from the file, including indentation"
+      },
+      {
+        "kind": "a partial feature: one documented behaviour rule is not implemented",
+        "flaw": "The `Duration` type does not handle negative durations or durations with leading or trailing whitespace.",
+        "attempts": 1,
+        "status": "killed",
+        "reward": 0.9737
+      }
+    ],
+    "valid": 3,
+    "killed": 3,
+    "survived": 0,
+    "errors": 0,
+    "passes": true
+  }
+}

@@ -1,0 +1,98 @@
+[
+  {
+    "axis": "A-param-type",
+    "attempt": 0,
+    "accepted": false,
+    "reason": "click may already support 'parses' (types.py says: \"parses successfully is used.\"); pick a capability Click lacks",
+    "new_names": [
+      "Duration"
+    ],
+    "idea": {
+      "slug": "duration-type",
+      "title": "Add a Duration parameter type that parses '1h30m' into a timedelta",
+      "motivation": "This feature will allow users to specify durations in a human-readable format, making it easier to work with time-related options in Click commands.",
+      "public_api": "class Duration(ParamType): __init__(self, min: timedelta | None = None, max: timedelta | None = None)",
+      "behaviour_rules": [
+        "Input like '90s' converts to timedelta(seconds=90)",
+        "Units h, m, s may be combined in that order: '1h30m'",
+        "A timedelta passed from Python is returned unchanged",
+        "get_metavar returns 'DURATION'"
+      ],
+      "edge_cases": [
+        "'' fails with the message: '' is not a valid duration.",
+        "'5x' fails (unknown unit)",
+        "A value below min fails with the message: '10s' is shorter than the minimum 1m."
+      ],
+      "files_likely_touched": [
+        "click/types.py",
+        "click/tests/test_types.py"
+      ],
+      "difficulty_guess": "easy"
+    }
+  },
+  {
+    "axis": "A-param-type",
+    "attempt": 1,
+    "accepted": false,
+    "reason": "click may already support 'parses' (types.py says: \"parses successfully is used.\"); pick a capability Click lacks",
+    "new_names": [
+      "Duration"
+    ],
+    "idea": {
+      "slug": "duration-type",
+      "title": "Add a Duration parameter type that parses '1h30m' into a timedelta",
+      "motivation": "This feature allows users to input durations in a human-readable format and automatically converts them into Python's `timedelta` object, making it easier to work with time durations in CLI applications.",
+      "public_api": "class Duration(ParamType): __init__(self, min: timedelta | None = None, max: timedelta | None = None)",
+      "behaviour_rules": [
+        "'90s' converts to timedelta(seconds=90)",
+        "units h, m, s may be combined in that order: '1h30m'",
+        "a timedelta passed from Python is returned unchanged",
+        "get_metavar returns 'DURATION'"
+      ],
+      "edge_cases": [
+        "'' fails with the message: '' is not a valid duration.",
+        "'5x' fails (unknown unit)",
+        "a value below min fails with the message: '10s' is shorter than the minimum 1m."
+      ],
+      "files_likely_touched": [
+        "click/types.py",
+        "click/__init__.py"
+      ],
+      "difficulty_guess": "easy"
+    }
+  },
+  {
+    "axis": "A-param-type",
+    "attempt": 2,
+    "accepted": false,
+    "reason": "click may already support 'parses' (types.py says: \"parses successfully is used.\"); pick a capability Click lacks",
+    "new_names": [
+      "Duration"
+    ],
+    "idea": {
+      "slug": "duration-type",
+      "title": "Add a Duration parameter type that parses '1h30m' into a timedelta",
+      "motivation": "Click currently lacks a straightforward way to handle duration values, which are common in many applications. This feature would allow users to specify durations like '1h30m' directly from the command line, making it easier to work with time-related commands.",
+      "public_api": "class Duration(ParamType): __init__(self, min: timedelta | None = None, max: timedelta | None = None)",
+      "behaviour_rules": [
+        "'90s' converts to timedelta(seconds=90)",
+        "units h, m, s may be combined in that order: '1h30m'",
+        "a timedelta passed from Python is returned unchanged",
+        "get_metavar returns 'DURATION'",
+        "default unit is 's' if no unit is specified: '10' converts to timedelta(seconds=10)"
+      ],
+      "edge_cases": [
+        "'' fails with the message: '' is not a valid duration.",
+        "'5x' fails (unknown unit)",
+        "a value below min fails with the message: '10s' is shorter than the minimum 1m.",
+        "a value above max fails with the message: '2h' is longer than the maximum 1h."
+      ],
+      "files_likely_touched": [
+        "click/types.py",
+        "click/__init__.py",
+        "tests/test_types.py"
+      ],
+      "difficulty_guess": "2/5"
+    }
+  }
+]

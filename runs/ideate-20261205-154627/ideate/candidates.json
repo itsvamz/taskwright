@@ -1,0 +1,58 @@
+[
+  {
+    "axis": "A-param-type",
+    "attempt": 0,
+    "accepted": false,
+    "reason": "adds no new public name (names in the API text already exist in click: ParamType, __init__, name, base); propose a feature that adds a new class, function or keyword argument",
+    "new_names": [],
+    "idea": {
+      "slug": "param-type",
+      "title": "Parameter type with custom conversion and validation",
+      "motivation": "Allows users to define a parameter type that converts and validates input values in a controlled way, supporting more flexible and type-safe CLI inputs.",
+      "public_api": "class ParamType(type): __init__(self, name: str, base: type = None) -> None",
+      "behaviour_rules": [
+        "'<string> param converts to <string value>'",
+        "'<float> param converts to <float value>'",
+        "'<integer> param converts to <integer value>'"
+      ],
+      "edge_cases": [
+        "'<bad input>' fails with the message: 'Invalid value for parameter'",
+        "'<invalid format> param converts to <invalid value>'"
+      ],
+      "files_likely_touched": [
+        "click/__init__.py",
+        "click/types.py"
+      ],
+      "difficulty_guess": "low"
+    }
+  },
+  {
+    "axis": "A-param-type",
+    "attempt": 1,
+    "accepted": true,
+    "reason": "novel",
+    "new_names": [
+      "VariationParamType"
+    ],
+    "idea": {
+      "slug": "param-type",
+      "title": "Variation axis: A-param-type - New parameter type",
+      "motivation": "Provides a flexible way to define parameter types that can be used with Click's parameter system, supporting custom conversion logic and validation.",
+      "public_api": "class VariationParamType(ParamType): __init__(self, param: str, type: type = None) -> None",
+      "behaviour_rules": [
+        "A value is converted to the expected type by calling the `convert` method of the type, which must be implemented in the subclass.",
+        "The `convert` method must accept a string input and return the corresponding value in the target type.",
+        "For example, a 'param-type' can be used for a string that should be transformed to a float, or validated against a list of values."
+      ],
+      "edge_cases": [
+        "Invalid input like 'invalid_value' fails with the message: 'Invalid value: invalid_value'",
+        "Other invalid inputs like 'not_a_number' fail with the message: 'Invalid value: not_a_number'"
+      ],
+      "files_likely_touched": [
+        "click/__init__.py",
+        "click/param_type.py"
+      ],
+      "difficulty_guess": "medium"
+    }
+  }
+]

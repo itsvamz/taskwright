@@ -1,0 +1,10 @@
+{
+  "reward": 0.0,
+  "applies": false,
+  "problems": [
+    "`import click` fails with your change:\nTraceback (most recent call last):\n  File \"<string>\", line 1, in <module>\n  File \"/app/src/click/__init__.py\", line 10, in <module>\n    from .core import Argument as Argument\n  File \"/app/src/click/core.py\", line 23, in <module>\n    from . import types\n  File \"/app/src/click/types.py\", line 1439, in <module>\n    class Duration(click.ParamType):\n                   ^^^^^\nNameError: name 'click' is not defined. Did you mean: 'slice'?"
+  ],
+  "rounds": 3,
+  "verdict": "inconclusive: solver could not produce working code",
+  "conclusive": false
+}

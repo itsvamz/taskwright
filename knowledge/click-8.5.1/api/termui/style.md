@@ -1,0 +1,100 @@
+---
+type: "Python Function"
+title: "click.style"
+description: "Styles a text with ANSI styles and returns the new string.  By default the styling is self contained which means that at the end of the string a reset code is issued.  This can be prevented by passing ``reset=False``."
+resource: "https://github.com/pallets/click/blob/cf19179e8e2fd54c601378cec9e0d21bb12b6fb1/src/click/termui.py#L641"
+tags: ["api", "termui"]
+generated: {"by": "taskwright/0.1.0", "at": "2026-12-05T08:24:11Z"}
+x-taskwright-provenance: "ast"
+x-taskwright-commit: "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1"
+---
+
+# click.style
+
+Function in `src/click/termui.py` (line 641).
+
+```python
+def style(text: t.Any, fg: int | tuple[int, int, int] | str | None=None, bg: int | tuple[int, int, int] | str | None=None, bold: bool | None=None, dim: bool | None=None, underline: bool | None=None, overline: bool | None=None, italic: bool | None=None, blink: bool | None=None, reverse: bool | None=None, strikethrough: bool | None=None, reset: bool=True) -> str
+```
+
+## Docstring
+
+Styles a text with ANSI styles and returns the new string.  By
+default the styling is self contained which means that at the end
+of the string a reset code is issued.  This can be prevented by
+passing ``reset=False``.
+
+Examples::
+
+    click.echo(click.style('Hello World!', fg='green'))
+    click.echo(click.style('ATTENTION!', blink=True))
+    click.echo(click.style('Some things', reverse=True, fg='cyan'))
+    click.echo(click.style('More colors', fg=(255, 12, 128), bg=117))
+
+Supported color names:
+
+* ``black`` (might be a gray)
+* ``red``
+* ``green``
+* ``yellow`` (might be an orange)
+* ``blue``
+* ``magenta``
+* ``cyan``
+* ``white`` (might be light gray)
+* ``bright_black``
+* ``bright_red``
+* ``bright_green``
+* ``bright_yellow``
+* ``bright_blue``
+* ``bright_magenta``
+* ``bright_cyan``
+* ``bright_white``
+* ``reset`` (reset the color code only)
+
+If the terminal supports it, color may also be specified as:
+
+-   An integer in the interval [0, 255]. The terminal must support
+    8-bit/256-color mode.
+-   An RGB tuple of three integers in [0, 255]. The terminal must
+    support 24-bit/true-color mode.
+
+See https://en.wikipedia.org/wiki/ANSI_color and
+https://gist.github.com/XVilka/8346728 for more information.
+
+:param text: the string to style with ansi codes.
+:param fg: if provided this will become the foreground color.
+:param bg: if provided this will become the background color.
+:param bold: if provided this will enable or disable bold mode.
+:param dim: if provided this will enable or disable dim mode.  This is
+            badly supported.
+:param underline: if provided this will enable or disable underline.
+:param overline: if provided this will enable or disable overline.
+:param italic: if provided this will enable or disable italic.
+:param blink: if provided this will enable or disable blinking.
+:param reverse: if provided this will enable or disable inverse
+                rendering (foreground becomes background and the
+                other way round).
+:param strikethrough: if provided this will enable or disable
+    striking through text.
+:param reset: by default a reset-all code is added at the end of the
+              string which means that styles do not carry over.  This
+              can be disabled to compose styles.
+
+.. versionchanged:: 8.5.0
+    All invalid color values raise :exc:`ValueError`. 256-color index
+    ``0`` is no longer ignored.
+
+.. versionchanged:: 8.0
+    A non-string ``message`` is converted to a string.
+
+.. versionchanged:: 8.0
+   Added support for 256 and RGB color codes.
+
+.. versionchanged:: 8.0
+    Added the ``strikethrough``, ``italic``, and ``overline``
+    parameters.
+
+.. versionchanged:: 7.0
+    Added support for bright colors.
+
+.. versionadded:: 2.0

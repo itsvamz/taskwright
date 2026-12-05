@@ -1,0 +1,25 @@
+{
+  "slug": "color-code-type",
+  "title": "ColorCodeType: Validates and converts color codes to hexadecimal strings",
+  "axis": "A-param-type",
+  "motivation": "Support for color codes in command line interfaces is useful for visualizing data.",
+  "public_api": "class ColorCodeType(click.ParamType): __init__(self, allow_hex = True)\n    convert(self, value, param, ctx)\n    shell_complete(self, ctx)\n    get_metavar(self, ctx)\n    to_info_dict(self, ctx)",
+  "behaviour_rules": [
+    "A valid color code (e.g., '#FF0000') converts to a hexadecimal string ('#FF0000').",
+    "A color name (e.g., 'red') converts to a hexadecimal string ('#FF0000').",
+    "A hexadecimal string (e.g., '#00FF00') converts to a valid hexadecimal string ('#00FF00')."
+  ],
+  "edge_cases": [
+    "A non-existent color code (e.g., '#FFFFFF00') fails with the message: Invalid color code",
+    "An invalid hexadecimal string (e.g., 'FF000') fails with the message: Invalid color code"
+  ],
+  "files_likely_touched": [
+    "click/__init__.py",
+    "click/__main__.py"
+  ],
+  "difficulty_guess": "medium",
+  "new_names": [
+    "ColorCodeType",
+    "allow_hex"
+  ]
+}

@@ -1,0 +1,68 @@
+diff --git a/src/click/types.py b/src/click/types.py
+index b6e98a9..5991328 100644
+--- a/src/click/types.py
++++ b/src/click/types.py
+@@ -1435,3 +1435,63 @@ class OptionHelpExtra(t.TypedDict, total=False):
+     default: str
+     range: str
+     required: str
++
++class Duration(click.ParamType):
++
++    name = "duration"
++
++    def convert(self, value: str, param: Parameter | None, ctx: Context | None) -> datetime.timedelta:
++        # Parse the duration string into a timedelta
++        try:
++            # Split the input string into segments
++            segments = value.split()
++
++            # Initialize total duration
++            total_duration = datetime.timedelta()
++
++            # Define unit multipliers
++            unit_multipliers = {
++                'w': datetime.timedelta(weeks=1),
++                'd': datetime.timedelta(days=1),
++                'h': datetime.timedelta(hours=1),
++                'm': datetime.timedelta(minutes=1),
++                's': datetime.timedelta(seconds=1),
++                'ms': datetime.timedelta(milliseconds=1),
++            }
++
++            # Iterate over segments and convert them to timedelta
++            for segment in segments:
++                # Split the segment into number and unit
++                parts = segment.split('')
++
++                # Validate segment format
++                if len(parts) != 2 or not parts[0].isdigit() or not parts[1] in unit_multipliers:
++                    self.fail(f"{value!r} is not a valid duration.", param, ctx)
++
++                # Convert number to float and multiply by unit multiplier
++                number = float(parts[0])
++                unit = parts[1]
++                total_duration += number * unit_multipliers[unit]
++
++            # Check bounds
++            if param.default is not None and total_duration < param.default:
++                self.fail(f"{total_duration} is shorter than the minimum of {param.default}.", param, ctx)
++
++            if param.max is not None and total_duration > param.max:
++                self.fail(f"{total_duration} is longer than the maximum of {param.max}.", param, ctx)
++
++            return total_duration
++
++        except ValueError:
++            self.fail(f"{value!r} is not a valid duration.", param, ctx)
++
++    def to_info_dict(self) -> ParamTypeInfoDict:
++        return {
++            "param_type": "Duration",
++            "name": "duration",
++            "min": param.default if param.default is not None else None,
++            "max": param.max if param.max is not None else None,
++        }
++
++    def __repr__(self) -> str:
++        return "Duration"

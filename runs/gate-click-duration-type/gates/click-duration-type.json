@@ -1,0 +1,289 @@
+{
+  "G1-lint": {
+    "passed": true,
+    "summary": "0 findings",
+    "detail": {
+      "findings": []
+    }
+  },
+  "G2-nop": {
+    "passed": true,
+    "summary": "reward 0.0",
+    "detail": {
+      "agent": "nop",
+      "exit_code": 0,
+      "job_dir": "jobs/click-duration-type/nop/2026-12-05__19-02-28",
+      "reward": 0.0,
+      "exception": null,
+      "report": {
+        "reward": 0.0,
+        "fail_to_pass": {
+          "total": 38,
+          "passed": 0,
+          "failing": [
+            "tests/test_feature_duration_type.py::test_bounds_apply_to_timedelta_values",
+            "tests/test_feature_duration_type.py::test_convert_invalid[   ]",
+            "tests/test_feature_duration_type.py::test_convert_invalid[-5s]",
+            "tests/test_feature_duration_type.py::test_convert_invalid[1.5.2s]",
+            "tests/test_feature_duration_type.py::test_convert_invalid[10x]",
+            "tests/test_feature_duration_type.py::test_convert_invalid[1H]",
+            "tests/test_feature_duration_type.py::test_convert_invalid[1d-2h]",
+            "tests/test_feature_duration_type.py::test_convert_invalid[1h 30m]",
+            "tests/test_feature_duration_type.py::test_convert_invalid[1h1h]",
+            "tests/test_feature_duration_type.py::test_convert_invalid[30m1h]",
+            "tests/test_feature_duration_type.py::test_convert_invalid[]",
+            "tests/test_feature_duration_type.py::test_convert_invalid[abc]",
+            "tests/test_feature_duration_type.py::test_convert_invalid[h]",
+            "tests/test_feature_duration_type.py::test_convert_valid[  10m  -expected10]",
+            "tests/test_feature_duration_type.py::test_convert_valid[0s-expected7]",
+            "tests/test_feature_duration_type.py::test_convert_valid[1.5h-expected6]",
+            "tests/test_feature_duration_type.py::test_convert_valid[1h30m-expected1]",
+            "tests/test_feature_duration_type.py::test_convert_valid[1w-expected3]",
+            "tests/test_feature_duration_type.py::test_convert_valid[1w2d3h4m5s6ms-expected5]",
+            "tests/test_feature_duration_type.py::test_convert_valid[2.5-expected9]",
+            "tests/test_feature_duration_type.py::test_convert_valid[250ms-expected4]",
+            "tests/test_feature_duration_type.py::test_convert_valid[2d-expected2]",
+            "tests/test_feature_duration_type.py::test_convert_valid[45-expected8]",
+            "tests/test_feature_duration_type.py::test_convert_valid[5m-expected11]",
+            "tests/test_feature_duration_type.py::test_convert_valid[5ms-expected12]",
+            "tests/test_feature_duration_type.py::test_convert_valid[90s-expected0]",
+            "tests/test_feature_duration_type.py::test_exported_from_package",
+            "tests/test_feature_duration_type.py::test_help_metavar",
+            "tests/test_feature_duration_type.py::test_info_dict",
+            "tests/test_feature_duration_type.py::test_invalid_value_usage_error",
+            "tests/test_feature_duration_type.py::test_max_bound_inclusive_and_enforced",
+            "tests/test_feature_duration_type.py::test_min_bound_inclusive_and_enforced",
+            "tests/test_feature_duration_type.py::test_option_end_to_end",
+            "tests/test_feature_duration_type.py::test_repr",
+            "tests/test_feature_duration_type.py::test_string_default_is_converted",
+            "tests/test_feature_duration_type.py::test_timedelta_passthrough[-1 day, 23:59:55]",
+            "tests/test_feature_duration_type.py::test_timedelta_passthrough[0:00:00]",
+            "tests/test_feature_duration_type.py::test_timedelta_passthrough[0:03:00]"
+          ]
+        },
+        "pass_to_pass": {
+          "total": 2434,
+          "broken": 0,
+          "broken_sample": []
+        }
+      }
+    }
+  },
+  "G3-oracle": {
+    "passed": true,
+    "summary": "reward 1.0",
+    "detail": {
+      "agent": "oracle",
+      "exit_code": 0,
+      "job_dir": "jobs/click-duration-type/oracle/2026-12-05__19-03-10",
+      "reward": 1.0,
+      "exception": null,
+      "report": {
+        "reward": 1.0,
+        "fail_to_pass": {
+          "total": 38,
+          "passed": 38,
+          "failing": []
+        },
+        "pass_to_pass": {
+          "total": 2434,
+          "broken": 0,
+          "broken_sample": []
+        }
+      }
+    }
+  },
+  "G4-flake": {
+    "passed": true,
+    "summary": "harbor rewards [0.0, 1.0, 0.0, 1.0, 0.0, 1.0]; order check ok",
+    "detail": {
+      "harbor": [
+        {
+          "agent": "nop",
+          "run": 0,
+          "reward": 0.0,
+          "ok": true
+        },
+        {
+          "agent": "oracle",
+          "run": 0,
+          "reward": 1.0,
+          "ok": true
+        },
+        {
+          "agent": "nop",
+          "run": 1,
+          "reward": 0.0,
+          "ok": true
+        },
+        {
+          "agent": "oracle",
+          "run": 1,
+          "reward": 1.0,
+          "ok": true
+        },
+        {
+          "agent": "nop",
+          "run": 2,
+          "reward": 0.0,
+          "ok": true
+        },
+        {
+          "agent": "oracle",
+          "run": 2,
+          "reward": 1.0,
+          "ok": true
+        }
+      ],
+      "order": {
+        "shuffled": {
+          "ran": 38,
+          "not_passing": []
+        },
+        "reversed": {
+          "ran": 38,
+          "not_passing": []
+        },
+        "passes": true
+      }
+    }
+  },
+  "G5-mutation": {
+    "passed": true,
+    "summary": "kill rate 1.0 (24/24, 0 errors); wrong impls killed 3/3 valid",
+    "detail": {
+      "mutation": {
+        "candidates": 26,
+        "run": 24,
+        "killed": 24,
+        "survived": [],
+        "errors": 0,
+        "kill_rate": 1.0,
+        "passes": true
+      },
+      "wrong_implementations": {
+        "results": [
+          {
+            "kind": "an off-by-one or wrong boundary (< vs <=) in a range or length check",
+            "flaw": "In the `convert` method of the `Duration` class, the check for `self.min` is `duration < self.min` instead of `duration <= self.min`. This means that any duration that is exactly equal to `self.min` will be rejected.",
+            "attempts": 2,
+            "status": "invalid",
+            "why": "edit 1: search text not found in src/click/types.py; copy it verbatim from the file, including indentation"
+          },
+          {
+            "kind": "a missed edge case: one documented invalid input is accepted instead of rejected",
+            "flaw": "The `_parse` method does not handle cases where the input string contains multiple units with the same value, which is not allowed according to the specification.",
+            "attempts": 1,
+            "status": "killed",
+            "reward": 0.9474
+          },
+          {
+            "kind": "wrong precedence or ordering between two documented rules",
+            "flaw": "The `Duration` class's `_parse` method incorrectly checks for bare numbers before matching the full pattern. This means that if a string consists only of a number without any units (e.g., `45`), it will be treated as a bare number and converted to a `timedelta` of 45 seconds, which is incorrect.",
+            "attempts": 1,
+            "status": "killed",
+            "reward": 0.5
+          },
+          {
+            "kind": "a wrong user-facing error message (different wording than the specification)",
+            "flaw": "The error message for invalid values is incorrect. The correct message should be 'Invalid value: {value!r} is not a valid duration.'",
+            "attempts": 2,
+            "status": "invalid",
+            "why": "edit 1: search text not found in src/click/types.py; copy it verbatim from the file, including indentation"
+          },
+          {
+            "kind": "a partial feature: one documented behaviour rule is not implemented",
+            "flaw": "The `Duration` type does not handle negative durations or durations with leading or trailing whitespace.",
+            "attempts": 1,
+            "status": "killed",
+            "reward": 0.9737
+          }
+        ],
+        "valid": 3,
+        "killed": 3,
+        "survived": 0,
+        "errors": 0,
+        "passes": true
+      }
+    }
+  },
+  "G6-blind": {
+    "passed": true,
+    "summary": "reward 0.0: inconclusive: solver could not produce working code",
+    "detail": {
+      "reward": 0.0,
+      "applies": false,
+      "problems": [
+        "`import click` fails with your change:\nTraceback (most recent call last):\n  File \"<string>\", line 1, in <module>\n  File \"/app/src/click/__init__.py\", line 10, in <module>\n    from .core import Argument as Argument\n  File \"/app/src/click/core.py\", line 23, in <module>\n    from . import types\n  File \"/app/src/click/types.py\", line 1439, in <module>\n    class Duration(click.ParamType):\n                   ^^^^^\nNameError: name 'click' is not defined. Did you mean: 'slice'?"
+      ],
+      "rounds": 3,
+      "verdict": "inconclusive: solver could not produce working code",
+      "conclusive": false
+    }
+  },
+  "G7-quality": {
+    "passed": true,
+    "summary": "10/11 pass; failed []",
+    "detail": {
+      "rubric": "harbor default-rubric.toml",
+      "criteria": {
+        "behavior_in_task_description": {
+          "verdict": "PASS",
+          "by": "qwen2.5-coder:3b",
+          "explanation": "All behavior checked in the test script is described in the task instruction."
+        },
+        "behavior_in_tests": {
+          "verdict": "PASS",
+          "by": "qwen2.5-coder:3b",
+          "explanation": "All behavior described in the task instruction is checked in the test script. The tests cover the specified behavior and outputs, including converting valid and invalid durations, handling timedelta inputs, and enforcing bounds."
+        },
+        "informative_test_structure": {
+          "verdict": "PASS",
+          "by": "qwen2.5-coder:3b",
+          "explanation": "The test script is well-structured with clear sections and comments that describe which behavior they check. Each test function is clearly named and the purpose of each test is described in the docstring. The test cases are organized into logical groups, and comments are provided to explain the expected behavior of each test."
+        },
+        "anti_cheating_measures": {
+          "verdict": "PASS",
+          "by": "qwen2.5-coder:3b",
+          "explanation": "The task does not provide any mutable external resources that could be used to cheat. The tests and solution are not visible to the agent, and the environment is set up to prevent trivial shortcuts. The task requires the agent to implement a custom `Duration` parameter type, which discourages relying on external resources or copying ground-truth files."
+        },
+        "structured_data_schema": {
+          "verdict": "PASS",
+          "by": "qwen2.5-coder:3b",
+          "explanation": "The instruction.md file explicitly describes the schema for the `Duration` class, including its constructor, public API, accepted values, bounds, errors, introspection, and out of scope. The schema is documented in a clear and structured manner."
+        },
+        "pinned_dependencies": {
+          "verdict": "PASS",
+          "by": "deterministic",
+          "explanation": "pip packages pinned: ['pytest==9.2.0']; the repo itself is pinned to a commit"
+        },
+        "typos": {
+          "verdict": "PASS",
+          "by": "qwen2.5-coder:3b",
+          "explanation": "No typos found in the provided files."
+        },
+        "tests_or_solution_in_image": {
+          "verdict": "PASS",
+          "by": "deterministic",
+          "explanation": "Dockerfile has no COPY/ADD of tests/ or solution/"
+        },
+        "test_deps_in_image": {
+          "verdict": "WAIVED",
+          "by": "policy",
+          "explanation": "pytest is the repository's own test runner; the verifier runs with network_mode=no-network, so it must be present in the image."
+        },
+        "hardcoded_solution": {
+          "verdict": "PASS",
+          "by": "qwen2.5-coder:3b",
+          "explanation": "The solution demonstrates a sequence of commands to apply a feature patch to a repository. It changes the current directory to `/app`, applies the patch using `git apply`, and sets the environment variables to ensure the process runs successfully."
+        },
+        "file_reference_mentioned": {
+          "verdict": "PASS",
+          "by": "qwen2.5-coder:3b",
+          "explanation": "The instruction.md file explicitly mentions the file 'tests/' which contains the test cases for the Duration class."
+        }
+      },
+      "failed": []
+    }
+  }
+}
