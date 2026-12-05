@@ -1,0 +1,927 @@
+{
+ "generated": "2026-12-05 20:17",
+ "meta": {
+  "repo": "pallets/click",
+  "tag": "8.5.1",
+  "commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+  "harbor": "0.25.x",
+  "model": "qwen2.5-coder:3b",
+  "github": "https://github.com/itsvamz/taskwright"
+ },
+ "graph": "---\nconfig:\n  flowchart:\n    curve: linear\n---\ngraph TD;\n\t__start__([<p>__start__</p>]):::first\n\tlearn(learn)\n\tinvent(invent)\n\tspecify(specify)\n\tbuild(build)\n\tpackage(package)\n\tprove(prove)\n\tcalibrate(calibrate)\n\trecord(record)\n\t__end__([<p>__end__</p>]):::last\n\t__start__ --> learn;\n\tbuild -.-> package;\n\tbuild -.-> record;\n\tcalibrate --> record;\n\tinvent -.-> __end__;\n\tinvent -.-> specify;\n\tlearn --> invent;\n\tpackage --> prove;\n\tprove -.-> calibrate;\n\tprove -.-> record;\n\trecord -.-> __end__;\n\trecord -.-> specify;\n\tspecify -.-> build;\n\tspecify -.-> record;\n\tclassDef default fill:#f2f0ff,line-height:1.2\n\tclassDef first fill-opacity:0\n\tclassDef last fill:#bfb6fc\n",
+ "nodes": {
+  "learn": "Check the repo summary (knowledge bundle) and baseline tests exist",
+  "invent": "Local LLM proposes features; deterministic novelty guard filters them",
+  "specify": "LLM writes instruction.md from the idea",
+  "build": "LLM writes code + hidden tests; Docker runs them; repair loop until they pass",
+  "package": "Render the Harbor task folder (Dockerfile, tests, solution, task.toml)",
+  "prove": "Seven fairness gates in Docker + Harbor",
+  "calibrate": "Blind attempts by local models measure difficulty",
+  "record": "Save the outcome; move on to the next idea"
+ },
+ "tasks": [
+  {
+   "id": "click-duration-type",
+   "instruction": "# Add a `Duration` parameter type to Click\n\n## Background\n\nCommand-line tools often take time spans: timeouts, retry intervals, cache lifetimes. Today Click users have to accept a plain number and decide on a unit themselves, or write their own `ParamType`. Add a built-in `Duration` type that turns human-friendly strings such as `90s`, `1h30m` or `2d` into `datetime.timedelta` objects.\n\n## Public API\n\n- A new class `click.types.Duration`, also exported as `click.Duration`.\n- Constructor: `Duration(min: datetime.timedelta | None = None, max: datetime.timedelta | None = None)`.\n- It is a `click.ParamType` whose `name` is `\"duration\"`, so options using it show the metavar `DURATION` in `--help` (for example `--timeout DURATION`).\n\n## Accepted values\n\n1. Any `datetime.timedelta` instance, including a negative or zero one, is returned unchanged (the same object), after the bounds check in rule 7.\n2. A string is one or more `<number><unit>` segments with **no separators** between them. The units are, in this order:\n   `w` (weeks), `d` (days), `h` (hours), `m` (minutes), `s` (seconds), `ms` (milliseconds).\n3. Each unit may appear **at most once** and units must appear **in the order listed above**. For example `1w2d3h4m5s6ms` is valid, `30m1h` and `1h1h` are not.\n4. A number is a non-negative integer or decimal, such as `5` or `1.5`. Negative numbers, signs and malformed numbers such as `1.5.2` are invalid.\n5. A string that is only a number (no unit), such as `45` or `2.5`, means that many **seconds**.\n6. Units are lower case only (`1H` is invalid). Leading and trailing whitespace is ignored, but whitespace inside the value is not allowed (`1h 30m` is invalid). An empty or whitespace-only string is invalid. `0s` is valid and means a zero duration.\n\nExamples: `90s` \u2192 90 seconds, `1h30m` \u2192 5400 seconds, `250ms` \u2192 0.25 seconds, `1.5h` \u2192 90 minutes.\n\n## Bounds\n\n7. `min` and `max` are inclusive limits and apply to every converted value, including `timedelta` inputs. A value equal to a bound is accepted.\n\n## Errors\n\nUse the normal `ParamType.fail` mechanism (raising `click.BadParameter`), with these exact messages. `{value!r}` is the Python `repr` of the original input; durations and bounds are formatted with `str()` of the `timedelta` (for example `0:00:30`):\n\n- Invalid value: `{value!r} is not a valid duration.`\n  On the command line this shows as, for example:\n  `Error: Invalid value for '--timeout': 'soon' is not a valid duration.`\n- Below `min`: `{duration} is shorter than the minimum of {min}.` (for example `0:00:29 is shorter than the minimum of 0:00:30.`)\n- Above `max`: `{duration} is longer than the maximum of {max}.` (for example `1:00:01 is longer than the maximum of 1:00:00.`)\n\n## Introspection\n\n- `Duration(...).to_info_dict()` returns the standard keys plus `min` and `max`, for example:\n  `{\"param_type\": \"Duration\", \"name\": \"duration\", \"min\": timedelta(seconds=1), \"max\": None}`.\n- `repr(Duration())` is `\"Duration\"`.\n\n## Out of scope\n\nShell completion for durations, negative duration strings (see rule 4), and units other than those listed above.\n",
+   "task_toml": "schema_version = \"1.4\"\n# Only the agent's package source is carried into the separate verifier container,\n# so edits to tests (or anything else) cannot influence grading.\nartifacts = [\"/app/src\"]\n\n[task]\nname = \"taskwright/click-duration-type\"\ndescription = \"Add a Duration parameter type that parses '1h30m'-style values into datetime.timedelta.\"\nkeywords = [\"click\", \"python\", \"feature\", \"param-type\", \"parsing\"]\n\n[metadata]\nrepo = \"https://github.com/pallets/click.git\"\nbase_commit = \"cf19179e8e2fd54c601378cec9e0d21bb12b6fb1\"\nbase_ref = \"8.5.1\"\nlicense = \"BSD-3-Clause\"\ntask_kind = \"feature\"\nvariation_axis = \"A-param-type\"\ndifficulty = \"unmeasured\"\ngenerator = \"taskwright 0.1.0\"\norigin = \"golden-fixture\"\n\n[agent]\ntimeout_sec = 1800.0\nuser = \"agent\"\n\n[verifier]\ntimeout_sec = 600.0\nenvironment_mode = \"separate\"\nnetwork_mode = \"no-network\"\n\n[environment]\nbuild_timeout_sec = 900.0\ncpus = 2\nmemory_mb = 3072\n",
+   "dockerfile": "# https://github.com/pallets/click.git at 8.5.1 (cf19179e8e2fd54c601378cec9e0d21bb12b6fb1)\n# Generated by Taskwright. Tests are never copied into this image.\nFROM python:3.12-slim-bookworm@sha256:44cf1793efa7c7a476bb0f2cff81443f4a072c90c1cb127e2924933daa3e8c64\n\nRUN apt-get update \\\n    && apt-get install -y --no-install-recommends git less \\\n    && rm -rf /var/lib/apt/lists/*\n\nRUN useradd --create-home --uid 1000 agent \\\n    && git config --system --add safe.directory /app\n\nWORKDIR /app\nRUN git clone --quiet --branch 8.5.1 --depth 1 https://github.com/pallets/click.git . \\\n    && test \"$(git rev-parse HEAD)\" = \"cf19179e8e2fd54c601378cec9e0d21bb12b6fb1\" \\\n    && git remote remove origin\n\nRUN pip install --no-cache-dir -e . \"pytest==9.2.0\"\n\nRUN chown -R agent:agent /app\n",
+   "patch": "diff --git a/src/click/__init__.py b/src/click/__init__.py\nindex a34ab02..61f8c42 100644\n--- a/src/click/__init__.py\n+++ b/src/click/__init__.py\n@@ -56,6 +56,7 @@ from .termui import unstyle as unstyle\n from .types import BOOL as BOOL\n from .types import Choice as Choice\n from .types import DateTime as DateTime\n+from .types import Duration as Duration\n from .types import File as File\n from .types import FLOAT as FLOAT\n from .types import FloatRange as FloatRange\ndiff --git a/src/click/types.py b/src/click/types.py\nindex b6e98a9..924e353 100644\n--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -4,11 +4,13 @@ import abc\n import collections.abc as cabc\n import enum\n import os\n+import re\n import stat\n import sys\n import typing as t\n import uuid\n from datetime import datetime\n+from datetime import timedelta\n from gettext import gettext as _\n from gettext import ngettext\n \n@@ -590,6 +592,102 @@ class DateTime(ParamType[datetime]):\n         return \"DateTime\"\n \n \n+class DurationInfoDict(ParamTypeInfoDict):\n+    min: timedelta | None\n+    max: timedelta | None\n+\n+\n+class Duration(ParamType[timedelta]):\n+    \"\"\"The Duration type converts human-friendly duration strings such as\n+    ``\"90s\"``, ``\"1h30m\"`` or ``\"2d\"`` into :class:`datetime.timedelta`\n+    objects.\n+\n+    A value is one or more ``<number><unit>`` segments with no separators.\n+    The units are ``w`` (weeks), ``d`` (days), ``h`` (hours), ``m``\n+    (minutes), ``s`` (seconds) and ``ms`` (milliseconds). Each unit may\n+    appear at most once, in that order. Numbers are non-negative and may\n+    have a decimal part (``\"1.5h\"``). A bare number is a count of seconds.\n+    Units are lower case. Leading and trailing whitespace is ignored.\n+\n+    :param min: The shortest accepted duration (inclusive), or ``None``.\n+    :param max: The longest accepted duration (inclusive), or ``None``.\n+    \"\"\"\n+\n+    name = \"duration\"\n+\n+    _number = r\"\\d+(?:\\.\\d+)?\"\n+    _pattern = re.compile(\n+        rf\"(?:(?P<weeks>{_number})w)?\"\n+        rf\"(?:(?P<days>{_number})d)?\"\n+        rf\"(?:(?P<hours>{_number})h)?\"\n+        rf\"(?:(?P<minutes>{_number})m)?\"\n+        rf\"(?:(?P<seconds>{_number})s)?\"\n+        rf\"(?:(?P<milliseconds>{_number})ms)?\"\n+    )\n+    _bare_number = re.compile(_number)\n+\n+    def __init__(\n+        self, min: timedelta | None = None, max: timedelta | None = None\n+    ) -> None:\n+        self.min = min\n+        self.max = max\n+\n+    def to_info_dict(self) -> DurationInfoDict:\n+        return {\"min\": self.min, \"max\": self.max, **super().to_info_dict()}\n+\n+    def _parse(self, text: str) -> timedelta | None:\n+        text = text.strip()\n+\n+        if self._bare_number.fullmatch(text):\n+            return timedelta(seconds=float(text))\n+\n+        match = self._pattern.fullmatch(text)\n+\n+        if match is None or not any(match.groupdict().values()):\n+            return None\n+\n+        parts = {k: float(v) for k, v in match.groupdict().items() if v is not None}\n+        return timedelta(**parts)\n+\n+    def convert(\n+        self, value: t.Any, param: Parameter | None, ctx: Context | None\n+    ) -> timedelta:\n+        if isinstance(value, timedelta):\n+            duration: timedelta | None = value\n+        else:\n+            duration = self._parse(str(value))\n+\n+        if duration is None:\n+            self.fail(\n+                _(\"{value!r} is not a valid duration.\").format(value=value),\n+                param,\n+                ctx,\n+            )\n+\n+        if self.min is not None and duration < self.min:\n+            self.fail(\n+                _(\"{value} is shorter than the minimum of {min}.\").format(\n+                    value=duration, min=self.min\n+                ),\n+                param,\n+                ctx,\n+            )\n+\n+        if self.max is not None and duration > self.max:\n+            self.fail(\n+                _(\"{value} is longer than the maximum of {max}.\").format(\n+                    value=duration, max=self.max\n+                ),\n+                param,\n+                ctx,\n+            )\n+\n+        return duration\n+\n+    def __repr__(self) -> str:\n+        return \"Duration\"\n+\n+\n class _NumberParamTypeBase(\n     ParamType[_ValueT_co], t.Generic[_ValueT_contra, _ValueT_co]\n ):\n",
+   "tests": "from datetime import timedelta\n\nimport pytest\n\nimport click\nfrom click.testing import CliRunner\n\n\ndef _cli(param_type, **option_kwargs):\n    @click.command()\n    @click.option(\"--timeout\", type=param_type, **option_kwargs)\n    def cli(timeout):\n        click.echo(repr(timeout))\n\n    return cli\n\n\ndef _invoke(cli, *args):\n    return CliRunner().invoke(cli, list(args))\n\n\ndef test_exported_from_package():\n    assert click.Duration is click.types.Duration\n\n\n@pytest.mark.parametrize(\n    (\"text\", \"expected\"),\n    [\n        (\"90s\", timedelta(seconds=90)),\n        (\"1h30m\", timedelta(hours=1, minutes=30)),\n        (\"2d\", timedelta(days=2)),\n        (\"1w\", timedelta(weeks=1)),\n        (\"250ms\", timedelta(milliseconds=250)),\n        (\"1w2d3h4m5s6ms\", timedelta(weeks=1, days=2, hours=3, minutes=4, seconds=5, milliseconds=6)),\n        (\"1.5h\", timedelta(hours=1.5)),\n        (\"0s\", timedelta(0)),\n        (\"45\", timedelta(seconds=45)),\n        (\"2.5\", timedelta(seconds=2.5)),\n        (\"  10m  \", timedelta(minutes=10)),\n        (\"5m\", timedelta(minutes=5)),\n        (\"5ms\", timedelta(milliseconds=5)),\n    ],\n)\ndef test_convert_valid(text, expected):\n    assert click.Duration().convert(text, None, None) == expected\n\n\n@pytest.mark.parametrize(\n    \"text\",\n    [\"\", \"   \", \"abc\", \"10x\", \"1H\", \"30m1h\", \"1h1h\", \"1h 30m\", \"-5s\", \"h\", \"1.5.2s\", \"1d-2h\"],\n)\ndef test_convert_invalid(text):\n    with pytest.raises(click.BadParameter) as exc_info:\n        click.Duration().convert(text, None, None)\n    assert f\"{text!r} is not a valid duration.\" in exc_info.value.message\n\n\n@pytest.mark.parametrize(\n    \"value\", [timedelta(minutes=3), timedelta(0), timedelta(seconds=-5)], ids=str\n)\ndef test_timedelta_passthrough(value):\n    # Rule 1: any timedelta, including zero and negative ones, comes back as the same object.\n    assert click.Duration().convert(value, None, None) is value\n\n\ndef test_option_end_to_end():\n    result = _invoke(_cli(click.Duration()), \"--timeout\", \"1h30m\")\n    assert result.exit_code == 0\n    assert result.output == \"datetime.timedelta(seconds=5400)\\n\"\n\n\ndef test_string_default_is_converted():\n    result = _invoke(_cli(click.Duration(), default=\"2m\"))\n    assert result.exit_code == 0\n    assert result.output == \"datetime.timedelta(seconds=120)\\n\"\n\n\ndef test_invalid_value_usage_error():\n    result = _invoke(_cli(click.Duration()), \"--timeout\", \"soon\")\n    assert result.exit_code == 2\n    assert \"Invalid value for '--timeout': 'soon' is not a valid duration.\" in result.output\n\n\ndef test_min_bound_inclusive_and_enforced():\n    cli = _cli(click.Duration(min=timedelta(seconds=30)))\n    ok = _invoke(cli, \"--timeout\", \"30s\")\n    assert ok.exit_code == 0\n    bad = _invoke(cli, \"--timeout\", \"29s\")\n    assert bad.exit_code == 2\n    assert \"0:00:29 is shorter than the minimum of 0:00:30.\" in bad.output\n\n\ndef test_max_bound_inclusive_and_enforced():\n    cli = _cli(click.Duration(max=timedelta(hours=1)))\n    ok = _invoke(cli, \"--timeout\", \"60m\")\n    assert ok.exit_code == 0\n    bad = _invoke(cli, \"--timeout\", \"1h1s\")\n    assert bad.exit_code == 2\n    assert \"1:00:01 is longer than the maximum of 1:00:00.\" in bad.output\n\n\ndef test_bounds_apply_to_timedelta_values():\n    with pytest.raises(click.BadParameter):\n        click.Duration(max=timedelta(seconds=1)).convert(timedelta(seconds=2), None, None)\n\n\ndef test_help_metavar():\n    result = _invoke(_cli(click.Duration()), \"--help\")\n    assert result.exit_code == 0\n    assert \"--timeout DURATION\" in result.output\n\n\ndef test_info_dict():\n    info = click.Duration(min=timedelta(seconds=1)).to_info_dict()\n    assert info == {\n        \"param_type\": \"Duration\",\n        \"name\": \"duration\",\n        \"min\": timedelta(seconds=1),\n        \"max\": None,\n    }\n\n\ndef test_repr():\n    assert repr(click.Duration()) == \"Duration\"\n",
+   "f2p": [
+    "tests/test_feature_duration_type.py::test_bounds_apply_to_timedelta_values",
+    "tests/test_feature_duration_type.py::test_convert_invalid[   ]",
+    "tests/test_feature_duration_type.py::test_convert_invalid[-5s]",
+    "tests/test_feature_duration_type.py::test_convert_invalid[1.5.2s]",
+    "tests/test_feature_duration_type.py::test_convert_invalid[10x]",
+    "tests/test_feature_duration_type.py::test_convert_invalid[1H]",
+    "tests/test_feature_duration_type.py::test_convert_invalid[1d-2h]",
+    "tests/test_feature_duration_type.py::test_convert_invalid[1h 30m]",
+    "tests/test_feature_duration_type.py::test_convert_invalid[1h1h]",
+    "tests/test_feature_duration_type.py::test_convert_invalid[30m1h]",
+    "tests/test_feature_duration_type.py::test_convert_invalid[]",
+    "tests/test_feature_duration_type.py::test_convert_invalid[abc]",
+    "tests/test_feature_duration_type.py::test_convert_invalid[h]",
+    "tests/test_feature_duration_type.py::test_convert_valid[  10m  -expected10]",
+    "tests/test_feature_duration_type.py::test_convert_valid[0s-expected7]",
+    "tests/test_feature_duration_type.py::test_convert_valid[1.5h-expected6]",
+    "tests/test_feature_duration_type.py::test_convert_valid[1h30m-expected1]",
+    "tests/test_feature_duration_type.py::test_convert_valid[1w-expected3]",
+    "tests/test_feature_duration_type.py::test_convert_valid[1w2d3h4m5s6ms-expected5]",
+    "tests/test_feature_duration_type.py::test_convert_valid[2.5-expected9]",
+    "tests/test_feature_duration_type.py::test_convert_valid[250ms-expected4]",
+    "tests/test_feature_duration_type.py::test_convert_valid[2d-expected2]",
+    "tests/test_feature_duration_type.py::test_convert_valid[45-expected8]",
+    "tests/test_feature_duration_type.py::test_convert_valid[5m-expected11]",
+    "tests/test_feature_duration_type.py::test_convert_valid[5ms-expected12]",
+    "tests/test_feature_duration_type.py::test_convert_valid[90s-expected0]",
+    "tests/test_feature_duration_type.py::test_exported_from_package",
+    "tests/test_feature_duration_type.py::test_help_metavar",
+    "tests/test_feature_duration_type.py::test_info_dict",
+    "tests/test_feature_duration_type.py::test_invalid_value_usage_error",
+    "tests/test_feature_duration_type.py::test_max_bound_inclusive_and_enforced",
+    "tests/test_feature_duration_type.py::test_min_bound_inclusive_and_enforced",
+    "tests/test_feature_duration_type.py::test_option_end_to_end",
+    "tests/test_feature_duration_type.py::test_repr",
+    "tests/test_feature_duration_type.py::test_string_default_is_converted",
+    "tests/test_feature_duration_type.py::test_timedelta_passthrough[-1 day, 23:59:55]",
+    "tests/test_feature_duration_type.py::test_timedelta_passthrough[0:00:00]",
+    "tests/test_feature_duration_type.py::test_timedelta_passthrough[0:03:00]"
+   ],
+   "p2p": 2434,
+   "files": [
+    "environment/Dockerfile",
+    "instruction.md",
+    "solution/feature.patch",
+    "solution/solve.sh",
+    "task.toml",
+    "tests/fail_to_pass.json",
+    "tests/pass_to_pass.json",
+    "tests/run_tests.py",
+    "tests/test.sh",
+    "tests/test_feature_duration_type.py",
+    "tests/tw_report.py",
+    "tests/verifier_config.json"
+   ],
+   "gates": {
+    "G1-lint": {
+     "passed": true,
+     "summary": "0 findings"
+    },
+    "G2-nop": {
+     "passed": true,
+     "summary": "reward 0.0",
+     "reward": 0.0,
+     "f2p": {
+      "total": 38,
+      "passed": 0
+     },
+     "p2p": {
+      "total": 2434,
+      "passed": 2434
+     }
+    },
+    "G3-oracle": {
+     "passed": true,
+     "summary": "reward 1.0",
+     "reward": 1.0,
+     "f2p": {
+      "total": 38,
+      "passed": 38
+     },
+     "p2p": {
+      "total": 2434,
+      "passed": 2434
+     }
+    },
+    "G4-flake": {
+     "passed": true,
+     "summary": "harbor rewards [0.0, 1.0, 0.0, 1.0, 0.0, 1.0]; order check ok",
+     "runs": [
+      {
+       "agent": "nop",
+       "run": 0,
+       "reward": 0.0,
+       "ok": true
+      },
+      {
+       "agent": "oracle",
+       "run": 0,
+       "reward": 1.0,
+       "ok": true
+      },
+      {
+       "agent": "nop",
+       "run": 1,
+       "reward": 0.0,
+       "ok": true
+      },
+      {
+       "agent": "oracle",
+       "run": 1,
+       "reward": 1.0,
+       "ok": true
+      },
+      {
+       "agent": "nop",
+       "run": 2,
+       "reward": 0.0,
+       "ok": true
+      },
+      {
+       "agent": "oracle",
+       "run": 2,
+       "reward": 1.0,
+       "ok": true
+      }
+     ],
+     "order": {
+      "shuffled": 38,
+      "reversed": 38
+     }
+    },
+    "G5-mutation": {
+     "passed": true,
+     "summary": "kill rate 1.0 (24/24, 0 errors); wrong impls killed 3/3 valid",
+     "mutation": {
+      "candidates": 26,
+      "run": 24,
+      "killed": 24,
+      "survived": [],
+      "errors": 0,
+      "kill_rate": 1.0,
+      "passes": true
+     },
+     "wrong": [
+      {
+       "kind": "an off-by-one or wrong boundary (< vs <=) in a range or length check",
+       "status": "invalid",
+       "reward": null,
+       "flaw": "In the `convert` method of the `Duration` class, the check for `self.min` is `duration < self.min` instead of `duration <= self.min`. This means that any duration that is exactly equal to `self.min` will be rejected."
+      },
+      {
+       "kind": "a missed edge case: one documented invalid input is accepted instead of rejected",
+       "status": "killed",
+       "reward": 0.9474,
+       "flaw": "The `_parse` method does not handle cases where the input string contains multiple units with the same value, which is not allowed according to the specification."
+      },
+      {
+       "kind": "wrong precedence or ordering between two documented rules",
+       "status": "killed",
+       "reward": 0.5,
+       "flaw": "The `Duration` class's `_parse` method incorrectly checks for bare numbers before matching the full pattern. This means that if a string consists only of a number without any units (e.g., `45`), it will be treated as a bare number and conve"
+      },
+      {
+       "kind": "a wrong user-facing error message (different wording than the specification)",
+       "status": "invalid",
+       "reward": null,
+       "flaw": "The error message for invalid values is incorrect. The correct message should be 'Invalid value: {value!r} is not a valid duration.'"
+      },
+      {
+       "kind": "a partial feature: one documented behaviour rule is not implemented",
+       "status": "killed",
+       "reward": 0.9737,
+       "flaw": "The `Duration` type does not handle negative durations or durations with leading or trailing whitespace."
+      }
+     ]
+    },
+    "G6-blind": {
+     "passed": true,
+     "summary": "reward 0.0: inconclusive: solver could not produce working code"
+    },
+    "G7-quality": {
+     "passed": true,
+     "summary": "10/11 pass; failed []",
+     "criteria": {
+      "behavior_in_task_description": {
+       "verdict": "PASS",
+       "why": "All behavior checked in the test script is described in the task instruction."
+      },
+      "behavior_in_tests": {
+       "verdict": "PASS",
+       "why": "All behavior described in the task instruction is checked in the test script. The tests cover the specified behavior and outputs, including converting valid and invalid durations, handling timedelta inputs, and enforcing"
+      },
+      "informative_test_structure": {
+       "verdict": "PASS",
+       "why": "The test script is well-structured with clear sections and comments that describe which behavior they check. Each test function is clearly named and the purpose of each test is described in the docstring. The test cases "
+      },
+      "anti_cheating_measures": {
+       "verdict": "PASS",
+       "why": "The task does not provide any mutable external resources that could be used to cheat. The tests and solution are not visible to the agent, and the environment is set up to prevent trivial shortcuts. The task requires the"
+      },
+      "structured_data_schema": {
+       "verdict": "PASS",
+       "why": "The instruction.md file explicitly describes the schema for the `Duration` class, including its constructor, public API, accepted values, bounds, errors, introspection, and out of scope. The schema is documented in a cle"
+      },
+      "pinned_dependencies": {
+       "verdict": "PASS",
+       "why": "pip packages pinned: ['pytest==9.2.0']; the repo itself is pinned to a commit"
+      },
+      "typos": {
+       "verdict": "PASS",
+       "why": "No typos found in the provided files."
+      },
+      "tests_or_solution_in_image": {
+       "verdict": "PASS",
+       "why": "Dockerfile has no COPY/ADD of tests/ or solution/"
+      },
+      "test_deps_in_image": {
+       "verdict": "WAIVED",
+       "why": "pytest is the repository's own test runner; the verifier runs with network_mode=no-network, so it must be present in the image."
+      },
+      "hardcoded_solution": {
+       "verdict": "PASS",
+       "why": "The solution demonstrates a sequence of commands to apply a feature patch to a repository. It changes the current directory to `/app`, applies the patch using `git apply`, and sets the environment variables to ensure the"
+      },
+      "file_reference_mentioned": {
+       "verdict": "PASS",
+       "why": "The instruction.md file explicitly mentions the file 'tests/' which contains the test cases for the Duration class."
+      }
+     }
+    }
+   },
+   "origin": "hand-written reference (golden task)"
+  }
+ ],
+ "ideas": [
+  {
+   "slug": "EnumParamType",
+   "run": "ideate-20261205-153422",
+   "axis": "A-param-type",
+   "title": "Enum Param Type",
+   "motivation": "Allow specifying a parameter that can only take values from a predefined enumeration.",
+   "api": "class EnumParamType(ParamType): pass",
+   "rules": [
+    "Subclass ParamType and implement convert() to validate and convert the input to the correct enum value.",
+    "Optional: Implement shell_complete() for shell completion.",
+    "Optional: Implement get_metavar() to provide a meaningful metavar for the parameter.",
+    "Optional: Implement to_info_dict() for additional information about the parameter."
+   ],
+   "accepted": true,
+   "reason": "novel"
+  },
+  {
+   "slug": "duration-type",
+   "run": "ideate-20261205-153909",
+   "axis": "A-param-type",
+   "title": "Add a Duration parameter type that parses '1h30m' into a timedelta",
+   "motivation": "This feature will allow users to specify durations in a human-readable format, making it easier to work with time-related options in Click commands.",
+   "api": "class Duration(ParamType): __init__(self, min: timedelta | None = None, max: timedelta | None = None)",
+   "rules": [
+    "Input like '90s' converts to timedelta(seconds=90)",
+    "Units h, m, s may be combined in that order: '1h30m'",
+    "A timedelta passed from Python is returned unchanged",
+    "get_metavar returns 'DURATION'"
+   ],
+   "accepted": false,
+   "reason": "click may already support 'parses' (types.py says: \"parses successfully is used.\"); pick a capability Click lacks"
+  },
+  {
+   "slug": "param-type",
+   "run": "ideate-20261205-154627",
+   "axis": "A-param-type",
+   "title": "Variation axis: A-param-type - New parameter type",
+   "motivation": "Provides a flexible way to define parameter types that can be used with Click's parameter system, supporting custom conversion logic and validation.",
+   "api": "class VariationParamType(ParamType): __init__(self, param: str, type: type = None) -> None",
+   "rules": [
+    "A value is converted to the expected type by calling the `convert` method of the type, which must be implemented in the subclass.",
+    "The `convert` method must accept a string input and return the corresponding value in the target type.",
+    "For example, a 'param-type' can be used for a string that should be transformed to a float, or validated against a list of values."
+   ],
+   "accepted": true,
+   "reason": "novel"
+  },
+  {
+   "slug": "range-type",
+   "run": "ideate-20261205-164026",
+   "axis": "A-param-type",
+   "title": "Range parameter type for integers and floats",
+   "motivation": "Adds a new parameter type that restricts a value to a range of integers or floats.",
+   "api": "class RangeType(click.ParamType): __init__(self, min_value: int | float = None, max_value: int | float = None, inclusive: bool = True)",
+   "rules": [
+    "RangeType(min_value=0, max_value=100) converts '50' to 50",
+    "RangeType(min_value=-100, max_value=0) converts '-50' to -50",
+    "RangeType(min_value=10, max_value=100) fails with '0' as it is less than min_value",
+    "RangeType(min_value=None, max_value=100) converts '100' to 100"
+   ],
+   "accepted": false,
+   "reason": "duplicates an existing task (names: inclusive)"
+  },
+  {
+   "slug": "float-ranges",
+   "run": "ideate-20261205-164026",
+   "axis": "A-param-type",
+   "title": "Add `FloatRange` with inclusive bounds",
+   "motivation": "Allow specifying inclusive ranges for float values, similar to `IntRange` but for floats.",
+   "api": "class FloatRange(FloatRange): __init__(self, min: float = float('-inf'), max: float = float('inf'), include_min: bool = True, include_max: bool = True)",
+   "rules": [
+    "'-3.0' converts to -3.0",
+    "'-3.0' with `include_min=False` fails with the message: 'Value must be greater than or equal to -3.0'",
+    "'5.0' with `include_max=False` fails with the message: 'Value must be less than or equal to 5.0'",
+    "'3.0' with `include_min=False` and `include_max=False` fails with the message: 'Value must be greater than or equal to 3.0 and less than or equal to 5.0'"
+   ],
+   "accepted": false,
+   "reason": "click may already support 'float' (types.py says: \"_FloatValueT = t.TypeVar(\"_FloatValueT\", bound=float)\"); pick a capability Click lacks"
+  },
+  {
+   "slug": "float-range",
+   "run": "ideate-20261205-164026",
+   "axis": "A-param-type",
+   "title": "Add a parameter type to restrict a FLOAT value to a range of accepted values",
+   "motivation": "Click currently lacks a way to restrict a FLOAT parameter to a specific range of values. This feature will enable more precise control over FLOAT input validation.",
+   "api": "class FloatRange(click.ParamType): __init__(self, min: Optional[float] = None, max: Optional[float] = None, ge: Optional[float] = None, le: Optional[float] = None)",
+   "rules": [
+    "A FLOAT input of '3.5' converts to the exact value 3.5",
+    "A FLOAT input of '10.0' converts to the exact value 10.0",
+    "A FLOAT input of '5.0' converts to the exact value 5.0",
+    "A FLOAT input of '2.0' fails with the message: 'Value must be at least 3.0'"
+   ],
+   "accepted": false,
+   "reason": "adds no new public name (names in the API text already exist in click: FloatRange, __init__, min, max); propose a feature that adds a new class, function or keyword argument"
+  },
+  {
+   "slug": "float-range-exclude",
+   "run": "ideate-20261205-164309",
+   "axis": "A-param-type",
+   "title": "Allow excluding values in FloatRange",
+   "motivation": "Click's FloatRange currently only supports inclusive ranges. This feature allows for exclusive ranges, which can be useful for limiting input values.",
+   "api": "class FloatRange(click.FloatRange): __init__(self, min: float = None, max: float = None, min_inclusive: bool = True, max_inclusive: bool = True, exclude_min: bool = False, exclude_max: bool = False)",
+   "rules": [
+    "FloatRange(min=1, max=10, exclude_min=True) converts to the range (1, 10)",
+    "FloatRange(min=1, max=10, exclude_max=True) converts to the range (1, 10)",
+    "FloatRange(min=1, max=10, exclude_min=True, exclude_max=True) converts to the range (1, 10)"
+   ],
+   "accepted": false,
+   "reason": "click may already support 'float' (types.py says: \"_FloatValueT = t.TypeVar(\"_FloatValueT\", bound=float)\"); pick a capability Click lacks"
+  },
+  {
+   "slug": "date-range",
+   "run": "ideate-20261205-164309",
+   "axis": "A-param-type",
+   "title": "DateRange: Restrict a click.DateTime value to a range of accepted values",
+   "motivation": "Add a type for restricting a click.DateTime value to a range of accepted values.",
+   "api": "class DateRange(click.ParamType):\n    def __init__(self, min_date: datetime.date = None, max_date: datetime.date = None):\n        self.min_date = min_date\n        self.max_date = max_date\n\n    def convert(self, value, param, ctx):\n        try:\n            date = super().convert(value, param, ctx)\n            if self.min_date and date < self.min_date:\n                self.fail(f'Date {date} is before {self.min_date}')\n            if self.max_date and date > self.max_date:\n                self.fail(f'Date {date} is after {self.max_date}')\n            return date\n        except ValueError:\n            self.fail(f'Invalid date format: {value}')\n\n    def shell_complete(self, param, ctx):\n        # Implement shell completion logic if needed\n        pass\n\n    def get_metavar(self, param, ctx):\n        # Implement metavar logic if needed\n        pass\n\n    def to_info_dict(self, param, ctx):\n        # Implement to_info_dict logic if needed\n        pass\n\n    def load_default(self, param, ctx):\n        # Implement load_default logic if needed\n        pass\n\n    def is_mutable(self):\n        # Implement is_mutable logic if needed\n        return False",
+   "rules": [
+    "datetime.date('2023-01-01') converts to datetime.date(2023, 1, 1)",
+    "datetime.date('2023-12-31') converts to datetime.date(2023, 12, 31)",
+    "datetime.date('2022-01-01') fails with the message: Date 2022-01-01 is before 2023-01-01",
+    "datetime.date('2024-01-01') fails with the message: Date 2024-01-01 is after 2023-12-31"
+   ],
+   "accepted": false,
+   "reason": "click may already support 'date' (types.py says: \"\"\"\"The DateTime type converts date strings into `datetime` objects.\"); pick a capability Click lacks"
+  },
+  {
+   "slug": "cross-parameter-validation-rule",
+   "run": "ideate-20261205-164309",
+   "axis": "B-cross-parameter-rule",
+   "title": "Add a cross-parameter validation rule to click.Command",
+   "motivation": "Allow for additional validation logic that involves multiple parameters together.",
+   "api": "class CrossParameterRule(BaseRule):\n    def validate(self, ctx, param, value, other_param_value):\n        # Custom validation logic involving two parameters\n        pass",
+   "rules": [
+    "When calling a command with parameters 'x' and 'y', and the rule 'x > y' is applied, 'x' and 'y' are compared and an error is raised if x is not greater than y.",
+    "When the 'x' and 'y' parameters are provided, and 'x' is 5 and 'y' is 3, the command should fail with a BadParameter error.",
+    "If 'x' is 3 and 'y' is 5, the command should succeed without raising an error."
+   ],
+   "accepted": false,
+   "reason": "touches files outside src/click/: ['tests/test_command.py']"
+  },
+  {
+   "slug": "cross-parameter-rule",
+   "run": "ideate-20261205-164309",
+   "axis": "B-cross-parameter-rule",
+   "title": "Cross-Parameter Validation Rule",
+   "motivation": "Allow users to define rules that validate multiple parameters at once.",
+   "api": "class CrossParameterRule(click.Command):\n    def __init__(self, name: str, rule: Callable[[Dict[str, Any]], None], *args, **kwargs):\n        super().__init__(name, *args, **kwargs)\n        self.rule = rule\n\n    def handle_parse_result(self, ctx: click.Context, args: List[str], incomplete: str) -> None:\n        super().handle_parse_result(ctx, args, incomplete)\n        self.rule(ctx.params)\n\n    def invoke(self, ctx: click.Context) -> None:\n        super().invoke(ctx)\n",
+   "rules": [
+    "cross_parameter_rule = CrossParameterRule('example', lambda params: params['age'] > 18 and params['name'] != 'John')\n'example --age 20 --name Jane' passes",
+    "cross_parameter_rule = CrossParameterRule('example', lambda params: params['age'] > 18)\n'example --age 17' fails with the message: 'example: parameter age must be greater than 18'",
+    "cross_parameter_rule = CrossParameterRule('example', lambda params: params['age'] == 18 and params['name'] == 'John')\n'example --age 18 --name John' passes",
+    "cross_parameter_rule = CrossParameterRule('example', lambda params: params['age'] == 18)\n'example --age 18 --name Jane' fails with the message: 'example: parameter name must be John'"
+   ],
+   "accepted": false,
+   "reason": "touches files outside src/click/: ['tests/test_command.py', 'tests/test_cross_parameter_rule.py']"
+  },
+  {
+   "slug": "click-format-options",
+   "run": "ideate-20261205-164309",
+   "axis": "C-help-rendering",
+   "title": "Add option formatting to Click",
+   "motivation": "Allow users to customize the rendering of options in the help output.",
+   "api": "class OptionFormatter(click.ParamType):\n    def __init__(self, help_text: str = 'Default help text', show_default: bool = True, show_choices: bool = True):\n        self.help_text = help_text\n        self.show_default = show_default\n        self.show_choices = show_choices\n\n    def convert(self, value, param, ctx):\n        if param is None:\n            return value\n\n        if param.type is not click.Choice:\n            return value\n\n        if value in param.choices:\n            return value\n\n        self.fail(f'Value {value} is not a valid choice for option {param.name}. Valid choices are: {param.choices}', param, ctx)\n\n    def get_metavar(self, param):\n        choices = param.choices if self.show_choices else None\n        if param.default is not None and self.show_default:\n            default = self._format_choice(param.default) if param.type is click.Choice else param.default\n            return f'{param.name}={default} (default)' if choices else f'{param.name}={default}'\n        else:\n            return None\n\n    def format_choice(self, value):\n        if isinstance(value, str):\n            return self._wrap_text(value)\n        else:\n            return str(value)\n\n    def _wrap_text(self, text):\n        return click.wrap_text(text, width=80, preserve_paragraphs=True)\n\n    def __repr__(self):\n        return f'OptionFormatter(help_text={self.help_text}, show_default={self.show_default}, show_choices={self.show_choices})'",
+   "rules": [
+    "'--my-option' converts to 'My Option (default)' if 'default' is set and show_default=True",
+    "'--my-option' converts to 'My Option' if 'choices' are provided and show_choices=True",
+    "'--my-option' converts to 'My Option' if 'choices' are provided but 'default' is not set",
+    "'--my-option' converts to 'My Option' if 'choices' are not provided"
+   ],
+   "accepted": false,
+   "reason": "click may already support 'format' (formatting.py says: \"prefix = \"{usage} \".format(usage=_(\"Usage:\"))\"); pick a capability Click lacks"
+  },
+  {
+   "slug": "click-help-rendering-advanced-formats",
+   "run": "ideate-20261205-164309",
+   "axis": "C-help-rendering",
+   "title": "Advanced Help Rendering: Custom Section Formatting",
+   "motivation": "Allow users to customize the appearance and formatting of help sections",
+   "api": "class AdvancedHelpFormatter(click.HelpFormatter):\n    def format_section(self, section_name: str, section: str) -> str:\n        ...",
+   "rules": [
+    "Adding a custom section 'Options' can format it as a list of option names with descriptions",
+    "A new option '--advanced-option' can be added to the 'Advanced Options' section",
+    "If '--advanced-option' is provided, the 'Advanced Options' section should display the option's description"
+   ],
+   "accepted": false,
+   "reason": "touches files outside src/click/: ['tests/test_help.py']"
+  },
+  {
+   "slug": "click-help-rendering-enhancements",
+   "run": "ideate-20261205-164309",
+   "axis": "C-help-rendering",
+   "title": "Enhanced Help Output Formatting with Custom Section Types",
+   "motivation": "Click currently provides basic help output formatting but lacks support for more complex custom section types that can be used to organize and present information in a structured manner.",
+   "api": "class CustomHelpSection(Section): __init__(self, title: str, content: str, section_type: str = 'custom')",
+   "rules": [
+    "A custom section can be created with a title and content, which can be a simple string or a list of strings. The section_type parameter specifies the type of section, defaulting to 'custom'.",
+    "A custom section can be added to the help output using the format_help() or format_options() methods of the HelpFormatter class.",
+    "A custom section can be styled using the style() method of the HelpFormatter class, allowing for consistent formatting across the help output."
+   ],
+   "accepted": false,
+   "reason": "touches files outside src/click/: ['tests/test_help.py']"
+  },
+  {
+   "slug": "configurable-defaults",
+   "run": "ideate-20261205-164309",
+   "axis": "D-defaults-and-config",
+   "title": "Introduce `default_from_env` to configure default values from environment variables",
+   "motivation": "Allow users to specify environment variables as defaults for command-line options.",
+   "api": "class Option(Option): default_from_env: Optional[str] = None",
+   "rules": [
+    "If `default_from_env` is specified, the option's default value is fetched from the environment variable with that name.",
+    "If the environment variable is not set, the option uses its default value as specified in `default`.",
+    "An environment variable's name is converted to lowercase before checking for its value."
+   ],
+   "accepted": false,
+   "reason": "adds no new public name (names in the API text already exist in click: Option); propose a feature that adds a new class, function or keyword argument"
+  },
+  {
+   "slug": "config-context-defaults",
+   "run": "ideate-20261205-164309",
+   "axis": "D-defaults-and-config",
+   "title": "Allow configuration of defaults and environment variables in Click contexts",
+   "motivation": "Provide a flexible way to set default values and environment variables for Click commands and options.",
+   "api": "class ContextDefaultConfig(click.Context):\n    def __init__(self, default_map=None, auto_envvar_prefix=None, *args, **kwargs):\n        super().__init__(*args, **kwargs)\n        self.default_map = default_map or {}\n        self.auto_envvar_prefix = auto_envvar_prefix or ''\n\n    def get_default(self, param):\n        default = self.default_map.get(param.name, None)\n        if default is not None:\n            return default\n\n        if param.default is not None:\n            return param.default\n\n        env_var_name = f'{self.auto_envvar_prefix}_{param.name.upper()}'.replace('-', '_')\n        if env_var_name in os.environ:\n            try:\n                return param.type(param.type.__fromstring__(os.environ[env_var_name]))\n            except (ValueError, TypeError):\n                self.fail(f'Invalid value for {param.name}: {os.environ[env_var_name]}')\n\n        raise click.MissingParameter(param.name, param.param_type)\n\n    def get_value(self, param, value):\n        default = self.get_default(param)\n        if value is not UNPROCESSED:\n            if value is None and param.default is not UNPROCESSED:\n                return default\n\n            return value\n\n        return default\n\n    def resolve_default(self, param, value):\n        default = self.get_default(param)\n        if value is UNPROCESSED:\n            return default\n\n        return value",
+   "rules": [
+    "When a parameter is not provided by the user, it checks the context's default_map first, then the auto_envvar_prefix environment variable.",
+    "If a value is provided by the user, it uses that value.",
+    "If a value is UNPROCESSED, it uses the resolved default value."
+   ],
+   "accepted": false,
+   "reason": "click may already support 'config' (core.py says: \"and metavar, like ``-v, --verbose`` or ``-c, --config TEXT``.\"); pick a capability Click lacks"
+  },
+  {
+   "slug": "config-defaults-envvar",
+   "run": "ideate-20261205-164309",
+   "axis": "D-defaults-and-config",
+   "title": "Support for defaults, environment variables, and configuration sources",
+   "motivation": "Allow commands to specify default values, environment variables, and configuration files to override defaults, providing a flexible way to configure command behavior.",
+   "api": "class ConfigurableParameter(click.Parameter): __init__(self, name: str, default: Any = None, default_map: Mapping[str, Any] = None, default_envvar_prefix: str = None, config_sources: Sequence[str] = None, **kwargs)",
+   "rules": [
+    "'--default=value' sets the default value for the parameter",
+    "environment variables prefixed with 'CLICK_CONFIG_' followed by the parameter name (e.g., CLICK_CONFIG_MY_PARAM=value) can override the default",
+    "configuration files can be specified using 'config_sources' as a list of filenames (e.g., ['config.yaml', 'config.ini'])",
+    "default values take precedence over environment variables, which take precedence over configuration files"
+   ],
+   "accepted": false,
+   "reason": "click may already support 'config' (core.py says: \"and metavar, like ``-v, --verbose`` or ``-c, --config TEXT``.\"); pick a capability Click lacks"
+  },
+  {
+   "slug": "interactive-io-prompter",
+   "run": "ideate-20261205-164309",
+   "axis": "E-interactive-io",
+   "title": "Interactive Input and Terminal UI: Prompter with Confirmation Loop",
+   "motivation": "Introduce a `Prompter` class that handles interactive input and confirmation loops using terminal UI.",
+   "api": "class Prompter:\n    def __init__(self, prompt: str = 'Continue? (y/n): ')\n    def prompt(self, question: str)\n    def confirm(self, question: str)\n    def input(self, prompt: str)\n    def select(self, options: List[str], prompt: str)\n    def select_with_confirmation(self, options: List[str], prompt: str)\n    def password_input(self, prompt: str)",
+   "rules": [
+    "'yes' converts to True",
+    "'no' converts to False",
+    "Input 'y' returns True",
+    "Input 'n' returns False"
+   ],
+   "accepted": false,
+   "reason": "touches files outside src/click/: ['tests/test_prompter.py']"
+  },
+  {
+   "slug": "completion-info",
+   "run": "ideate-20261205-164309",
+   "axis": "F-completion-introspection",
+   "title": "Introspection and Completion for Command-Line Arguments",
+   "motivation": "Enables more detailed information and completion for command-line arguments in Click applications, facilitating better user experience and usage.",
+   "api": "class IntrospectionInfo:\n    def __init__(self, help: str, options: Dict[str, str], arguments: Dict[str, str])\n\n    def get_help(self) -> str:\n\n    def get_options(self) -> Dict[str, str]:\n\n    def get_arguments(self) -> Dict[str, str]:\n",
+   "rules": [
+    "The `get_help` method returns a detailed help string for the command.",
+    "The `get_options` method returns a dictionary of options with their descriptions.",
+    "The `get_arguments` method returns a dictionary of arguments with their descriptions."
+   ],
+   "accepted": false,
+   "reason": "click may already support 'completion' (shell_completion.py says: \"\"\"\"Perform shell completion for the given CLI program.\"); pick a capability Click lacks"
+  },
+  {
+   "slug": "completion-parameters",
+   "run": "ideate-20261205-164309",
+   "axis": "F-completion-introspection",
+   "title": "Support completion for parameters",
+   "motivation": "Introduce a new class to handle parameter completion in Click.",
+   "api": "class CompletionParameter(ParamType): complete(self, ctx: Context, incomplete: str) -> List[str]",
+   "rules": [
+    "When a user starts typing a parameter name, Click calls `complete` with the context and the incomplete parameter name.",
+    "If the parameter has a default value or choices, `complete` should return a list of possible completions.",
+    "If the parameter is required and not provided, `complete` should return a list of all available options."
+   ],
+   "accepted": false,
+   "reason": "click may already support 'completion' (shell_completion.py says: \"\"\"\"Perform shell completion for the given CLI program.\"); pick a capability Click lacks"
+  },
+  {
+   "slug": "completion-introspection",
+   "run": "ideate-20261205-164309",
+   "axis": "F-completion-introspection",
+   "title": "Shell Completion and Introspection API",
+   "motivation": "Enrich Click with a shell completion and introspection API that enables advanced features like auto-complete and detailed help.",
+   "api": "class CompletionIntrospection(click.Group): __init__(self, *args, **kwargs)\n    def to_info_dict(self, ctx: click.Context) -> dict",
+   "rules": [
+    "'completion' is added to the help output and can be invoked via 'click_completion'",
+    "'completion' provides a 'to_info_dict' method that returns a machine-readable JSON structure",
+    "'completion' supports custom completion functions for each command"
+   ],
+   "accepted": false,
+   "reason": "click may already support 'completion' (shell_completion.py says: \"\"\"\"Perform shell completion for the given CLI program.\"); pick a capability Click lacks"
+  },
+  {
+   "slug": "click-completion",
+   "run": "ideate-20261205-164309",
+   "axis": "F-completion-introspection",
+   "title": "Command completion for Click CLI applications",
+   "motivation": "Add support for shell completion in Click CLI applications, enabling users to tab-complete command-line arguments and options.",
+   "api": "class CompletionOption(Option): __init__(self, <arg>: <type> = <default>)",
+   "rules": [
+    "If the user types 'cli <TAB>', it will show a list of available commands.",
+    "If the user types 'cli <command> <TAB>', it will show a list of available options for that command.",
+    "If the user types 'cli <command> <option> <TAB>', it will show a list of valid values for that option."
+   ],
+   "accepted": false,
+   "reason": "click may already support 'completion' (shell_completion.py says: \"\"\"\"Perform shell completion for the given CLI program.\"); pick a capability Click lacks"
+  },
+  {
+   "slug": "b-cross-argument-validation",
+   "run": "ideate-20261205-170804",
+   "axis": "B-cross-parameter-rule",
+   "title": "Cross-Argument Validation Rule",
+   "motivation": "Ensure that certain combinations of arguments are valid.",
+   "api": "class CrossArgumentValidator(BaseValidator): validate(self, param, value, ctx)",
+   "rules": [
+    "If 'username' is provided, 'password' must also be provided",
+    "If 'email' is provided, 'phone_number' cannot be provided",
+    "If 'address' is provided, 'zip_code' must be provided"
+   ],
+   "accepted": false,
+   "reason": "the slug must name the capability (e.g. 'duration-type', not 'param-type')"
+  },
+  {
+   "slug": "cross-parameter-validation",
+   "run": "ideate-20261205-170804",
+   "axis": "B-cross-parameter-rule",
+   "title": "Cross-Parameter Validation Rule",
+   "motivation": "Allow users to enforce validation rules that depend on multiple parameters.",
+   "api": "class CrossParamRule(click.ParamType):\n    def __init__(self, func):\n        self.func = func\n\n    def convert(self, value, param, ctx):\n        result = self.func(value, param, ctx)\n        if result is not None:\n            return result\n        raise click.BadParameter('Cross-parameter validation failed.')",
+   "rules": [
+    "passing 'a' and '10' as separate arguments results in 'a' being converted to 'a' and '10' to '10'",
+    "passing 'a' and '10' as separate arguments fails with the message: Cross-parameter validation failed."
+   ],
+   "accepted": false,
+   "reason": "too vague: give at least 3 concrete behaviour rules; give at least 2 edge cases"
+  },
+  {
+   "slug": "command-line-json",
+   "run": "ideate-20261205-170804",
+   "axis": "F-completion-introspection",
+   "title": "Expose machine-readable structure of Click commands as JSON",
+   "motivation": "Enable developers to programmatically introspect and generate Click commands from JSON configurations.",
+   "api": "class JSONCommand(click.Command):\n    def to_info_dict(self) -> dict:\n        pass\n\nclass JSONGroup(click.Group):\n    def to_info_dict(self) -> dict:\n        pass",
+   "rules": [
+    "JSONCommand() returns a dictionary with the command's name, options, and arguments",
+    "JSONGroup() returns a dictionary with the group's name, commands, and options",
+    "JSONCommand() includes the command's usage and help message as well"
+   ],
+   "accepted": false,
+   "reason": "too vague: public_api must give real signatures with parameters"
+  },
+  {
+   "slug": "shell-completion-introspection",
+   "run": "ideate-20261205-170804",
+   "axis": "F-completion-introspection",
+   "title": "Enhance Click's Shell Completion and Introspection",
+   "motivation": "Provide machine-readable structure for shell completion and introspection capabilities.",
+   "api": "class ShellCompletionHandler(ParamType): to_info_dict(self, ctx: Context, param: Parameter, value: Any) -> Dict[str, Any]",
+   "rules": [
+    "'--help' with the '--completer' option outputs a JSON object describing available commands, options, and their types.",
+    "'--completer' with an invalid command or option returns an error indicating the command or option is not recognized.",
+    "'--completer' with a valid command or option provides a list of possible completions based on the command or option type."
+   ],
+   "accepted": false,
+   "reason": "the slug must name the capability (e.g. 'duration-type', not 'param-type')"
+  },
+  {
+   "slug": "click-completion-introspection",
+   "run": "ideate-20261205-170804",
+   "axis": "F-completion-introspection",
+   "title": "Expose machine-readable structure for shell completion and introspection",
+   "motivation": "Provide a way to expose machine-readable structure for shell completion and introspection, allowing for better automation and integration with other tools.",
+   "api": "class CompletionInfo(CompletionBase): to_info_dict(self) -> dict",
+   "rules": [
+    "'my_command --help' outputs a dictionary with keys 'name', 'description', 'options', 'arguments'",
+    "'my_command --help options' outputs a dictionary with keys 'name', 'description', 'options'",
+    "'my_command --help arguments' outputs a dictionary with keys 'name', 'description', 'arguments'"
+   ],
+   "accepted": false,
+   "reason": "the slug must name the capability (e.g. 'duration-type', not 'param-type')"
+  },
+  {
+   "slug": "color-code-type",
+   "run": "ideate-20261205-190541",
+   "axis": "A-param-type",
+   "title": "ColorCodeType: Validates and converts color codes to hexadecimal strings",
+   "motivation": "Support for color codes in command line interfaces is useful for visualizing data.",
+   "api": "class ColorCodeType(click.ParamType): __init__(self, allow_hex = True)\n    convert(self, value, param, ctx)\n    shell_complete(self, ctx)\n    get_metavar(self, ctx)\n    to_info_dict(self, ctx)",
+   "rules": [
+    "A valid color code (e.g., '#FF0000') converts to a hexadecimal string ('#FF0000').",
+    "A color name (e.g., 'red') converts to a hexadecimal string ('#FF0000').",
+    "A hexadecimal string (e.g., '#00FF00') converts to a valid hexadecimal string ('#00FF00')."
+   ],
+   "accepted": true,
+   "reason": "novel"
+  },
+  {
+   "slug": "click-help-renderer",
+   "run": "ideate-20261205-190541",
+   "axis": "C-help-rendering",
+   "title": "Click Help Renderer: Support for Markdown Output",
+   "motivation": "Allow users to output help in Markdown format, which can be more visually appealing and easier to read for those who prefer a more structured format.",
+   "api": "class MarkdownHelpRenderer(click.HelpFormatter): __init__(self, help_option: str = '--help', pager: bool = True)",
+   "rules": [
+    "Usage: mycommand --help\noutputs the help in Markdown format.",
+    "The MarkdownHelpRenderer can be used as a custom help renderer.",
+    "If help_option is set to '--markdown-help', the help will be rendered as Markdown."
+   ],
+   "accepted": true,
+   "reason": "novel"
+  },
+  {
+   "slug": "interactive-prompter",
+   "run": "ideate-20261205-190541",
+   "axis": "E-interactive-io",
+   "title": "An interactive prompter with a confirm option",
+   "motivation": "Add a prompter that allows users to input and confirm their responses",
+   "api": "class InteractivePrompter(abc.ABC): prompt_and_confirm(question: str, default: Any = None, confirm_message: str = 'Confirm? ', confirm_default: bool = False) -> Any",
+   "rules": [
+    "'Yes' converts to True",
+    "'No' converts to False",
+    "'Y' converts to True",
+    "'N' converts to False"
+   ],
+   "accepted": true,
+   "reason": "novel"
+  }
+ ],
+ "runs": [
+  {
+   "run": "ideate-20261205-153422",
+   "proposed": 1,
+   "accepted": 1
+  },
+  {
+   "run": "ideate-20261205-153909",
+   "proposed": 3,
+   "accepted": 0
+  },
+  {
+   "run": "ideate-20261205-154627",
+   "proposed": 2,
+   "accepted": 1
+  },
+  {
+   "run": "ideate-20261205-164026",
+   "proposed": 3,
+   "accepted": 0
+  },
+  {
+   "run": "ideate-20261205-164309",
+   "proposed": 23,
+   "accepted": 0
+  },
+  {
+   "run": "ideate-20261205-170804",
+   "proposed": 16,
+   "accepted": 3
+  },
+  {
+   "run": "ideate-20261205-190541",
+   "proposed": 16,
+   "accepted": 3
+  }
+ ],
+ "usage": {
+  "stages": [
+   {
+    "stage": "ideate",
+    "calls": 65,
+    "in": 65418,
+    "out": 24650,
+    "sec": 3080
+   },
+   {
+    "stage": "wrong-impl",
+    "calls": 29,
+    "in": 82339,
+    "out": 3449,
+    "sec": 540
+   },
+   {
+    "stage": "quality",
+    "calls": 24,
+    "in": 37435,
+    "out": 1323,
+    "sec": 522
+   },
+   {
+    "stage": "blind",
+    "calls": 10,
+    "in": 57807,
+    "out": 4233,
+    "sec": 635
+   },
+   {
+    "stage": "build",
+    "calls": 4,
+    "in": 25210,
+    "out": 4845,
+    "sec": 748
+   },
+   {
+    "stage": "spec",
+    "calls": 3,
+    "in": 5301,
+    "out": 6574,
+    "sec": 440
+   },
+   {
+    "stage": "judge",
+    "calls": 1,
+    "in": 1591,
+    "out": 150,
+    "sec": 31
+   }
+  ],
+  "total": {
+   "calls": 136,
+   "in": 275101,
+   "out": 45224,
+   "sec": 5996
+  },
+  "models": {
+   "qwen2.5-coder:3b": 130,
+   "qwen2.5-coder:7b": 4,
+   "qwen3-vl:2b-instruct": 2
+  }
+ },
+ "datasets": {
+  "baseline_total": 2434,
+  "baseline_files": 43,
+  "baseline_by_file": [
+   [
+    "test_options.py",
+    676
+   ],
+   [
+    "test_utils/test_style.py",
+    427
+   ],
+   [
+    "test_termui.py",
+    259
+   ],
+   [
+    "test_compat.py",
+    175
+   ],
+   [
+    "test_arguments.py",
+    116
+   ],
+   [
+    "test_basic.py",
+    109
+   ],
+   [
+    "test_commands.py",
+    104
+   ],
+   [
+    "test_utils/test_echo_via_pager.py",
+    61
+   ],
+   [
+    "test_shell_completion.py",
+    58
+   ],
+   [
+    "test_defaults.py",
+    46
+   ],
+   [
+    "test_testing.py",
+    44
+   ],
+   [
+    "test_info_dict.py",
+    38
+   ],
+   [
+    "test_formatting.py",
+    37
+   ],
+   [
+    "test_utils/test_make_default_short_help.py",
+    36
+   ]
+  ],
+  "knowledge": {
+   "api": 58,
+   "tests": 43,
+   "docs": 7,
+   "extension-points": 6,
+   "conventions": 5,
+   "index.md": 1
+  },
+  "knowledge_total": 120,
+  "axes": [
+   {
+    "axis": "A-param-type",
+    "title": "New parameter type",
+    "module": "types.py",
+    "how": "Subclass ParamType and implement convert(); optionally shell_complete(), get_metavar(), to_info_dict(). Export from click/__init__.py."
+   },
+   {
+    "axis": "B-cross-parameter-rule",
+    "title": "Cross-parameter validation rule",
+    "module": "core.py",
+    "how": "Command.parse_args() and Parameter.handle_parse_result() see every parameter's value and source; rules that relate several parameters hook in here."
+   },
+   {
+    "axis": "C-help-rendering",
+    "title": "Help output rendering",
+    "module": "formatting.py",
+    "how": "Command.format_help()/format_options() drive HelpFormatter.section() and write_dl()."
+   },
+   {
+    "axis": "D-defaults-and-config",
+    "title": "Defaults, env vars and config sources",
+    "module": "core.py",
+    "how": "Context.default_map and auto_envvar_prefix, Parameter.consume_value() and ParameterSource decide where a value comes from and in what precedence."
+   },
+   {
+    "axis": "E-interactive-io",
+    "title": "Interactive input and terminal UI",
+    "module": "termui.py",
+    "how": "termui.prompt()/confirm() loop on user input; Option(prompt=...) routes through them."
+   },
+   {
+    "axis": "F-completion-introspection",
+    "title": "Shell completion and introspection",
+    "module": "shell_completion.py",
+    "how": "shell_complete() hooks and to_info_dict() expose machine-readable structure."
+   }
+  ]
+ },
+ "spec": {
+  "run": "ideate-20261205-190541",
+  "task_id": "click-color-code-type",
+  "md": "# ColorCodeType: Validates and converts color codes to hexadecimal strings\n\n## Background\n\nImplement a `ColorCodeType` class that extends `click.ParamType` to validate and convert color codes to hexadecimal strings. This class should support both color names and hexadecimal strings, and handle invalid inputs appropriately.\n\n## Public API\n\nclass ColorCodeType(click.ParamType): __init__(self, allow_hex=True)\n    convert(self, value, param, ctx)\n    shell_complete(self, ctx)\n    get_metavar(self, ctx)\n    to_info_dict(self, ctx)\n\n## Required behaviour\n\n1. A valid color code (e.g., '#FF0000') converts to a hexadecimal string ('#FF0000').\n2. A color name (e.g., 'red') converts to a hexadecimal string ('#FF0000').\n3. A hexadecimal string (e.g., '#00FF00') converts to a valid hexadecimal string ('#00FF00').\n\n## Examples\n\n- >>> ColorCodeType().convert('#FF0000', None, None)\n'#FF0000'\n- >>> ColorCodeType().convert('red', None, None)\n'#FF0000'\n- >>> ColorCodeType().convert('#00FF00', None, None)\n'#00FF00'\n\n## Edge cases and errors\n\n- >>> ColorCodeType().convert('#FFFFFF00', None, None)\nTraceback (most recent call last):\n  File \"<stdin>\", line 1, in <module>\n  File \"click/core.py\", line 1704, in invoke\n    return ctx.invoke(self.callback, **ctx.params)\n  File \"click/core.py\", line 1063, in invoke\n    return self.make_context(self.info_name, args, **\n\n## Out of scope\n\nHandling color codes in a web application or GUI, or integrating with other libraries that handle color codes.\n"
+ }
+}
