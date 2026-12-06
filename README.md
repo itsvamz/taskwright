@@ -1,4 +1,4 @@
-# Taskwright
+# Taskwright · team Inowright
 
 A factory that generates **validated feature-development tasks** for evaluating AI coding agents, in
 [Harbor](https://www.harborframework.com/) 0.25 format, from a real repository at a pinned commit.
