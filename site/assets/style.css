@@ -170,7 +170,7 @@ table.t tr:last-child td{border:0}
 .step.done .d{background:var(--ok);color:#fff}
 .step b{display:block;font-size:14.5px}.step span{font-size:12.5px;color:var(--mut)}
 .term{background:#0b1020;color:#cbd5e1;border-radius:14px;padding:16px 18px;font:13px/1.65 "JetBrains Mono",monospace;
-  min-height:120px;max-height:300px;overflow:auto;border:1px solid #1e293b}
+  min-height:120px;max-height:300px;overflow:auto;border:1px solid #1e293b;white-space:pre-wrap}
 .term .p{color:#818cf8}.term .ok{color:#34d399}.term .no{color:#fb7185}.term .dim{color:#64748b}.term .wa{color:#fbbf24}
 .notice{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:14px;background:var(--accs);
   border:1px solid #c7d2fe;color:#312e81;font-size:14px}
