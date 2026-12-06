@@ -76,7 +76,7 @@ function home() {
         <a class="btn ghost" href="#/factory"><i data-lucide="workflow"></i> How a task is made</a>
         <a class="btn ghost" href="#/brief"><i data-lucide="list-checks"></i> Requirements</a></div>
     </div>
-    <div class="mock fade"><div class="bar"><i></i><i></i><i></i></div>
+    <div class="mock fade"><img class="tasky-hero" src="/assets/tasky.svg" alt="Tasky"><div class="bar"><i></i><i></i><i></i></div>
       <div class="flow" id="heroflow">${[["search", "Learn", "click 8.5.1"], ["lightbulb", "Invent", `${D.ideas.length} ideas`], ["file-text", "Specify", "instruction.md"],
         ["code-xml", "Build", "patch + tests"], ["package", "Package", "Harbor 0.25"], ["shield-check", "Prove", "7 checks"]]
         .map(([i, n, s]) => `<div class="fstep"><i data-lucide="${i}"></i><b>${n}</b><small>${s}</small></div>`).join("")}</div>
@@ -90,6 +90,11 @@ function home() {
     <div class="stat"><b>${D.ideas.length}</b><span>AI ideas screened, each with a reason</span></div>
     <div class="stat"><b>$0</b><span>API cost: free local model</span></div>
   </div></div>
+  <section><div class="wrap"><div class="meet"><img src="/assets/tasky.svg" alt="Tasky, the Taskwright mascot">
+    <div><span class="chip acc">Meet the team's helper</span><h2 style="margin-top:10px">Hi, I'm Tasky!</h2>
+    <p>I work in the Taskwright factory. I read real code, dream up new features, write the exam and its hidden tests,
+    and then check, seven different ways, that the exam is fair. If a task fails a single check, I throw it out.</p>
+    <a class="btn acc" href="#/run"><i data-lucide="play"></i> Watch me work</a></div></div></div></section>
   ${sec("The problem, and our answer", "", `<div class="grid g3">
     <div class="card hover">${ic("triangle-alert", "ro")}<h3>Benchmarks leak</h3><p>Public coding tasks end up in training data, so scores measure memory, not skill. Hand-writing new tasks is slow and expensive.</p></div>
     <div class="card hover">${ic("factory", "")}<h3>A factory, not a hand</h3><p>A pipeline invents new features for a real repo and writes the whole exam: question, hidden tests, answer key, environment.</p></div>
@@ -189,7 +194,15 @@ async function renderStep() {
       <div style="margin:14px 0">${runBtn("Run all 7 checks")}</div><div class="gates" id="pg">${GATES.map(g => gateCard(g, null)).join("")}</div>
       <div class="term" id="term" style="margin-top:14px"><span class="dim">$ uv run taskwright gates tasks/${task.id}</span></div>${nav("uv run taskwright gates tasks/" + task.id)}</div>`,
   ];
-  p.innerHTML = bodies[cur]();
+  const TALK = [
+    "Hi, I'm <b>Tasky</b>! First I read the Click project and make sure all 2,434 of its tests pass.",
+    "Pick a feature area. I'll suggest ideas, and my rule book keeps <b>only the new ones</b>, with a reason for each.",
+    "Now I write the question. This is the <b>only file</b> the AI being tested ever gets to see.",
+    "I write the code and the hidden tests, then run them in <b>Docker</b>, fixing errors until they pass.",
+    "Everything goes into a neat <b>Harbor</b> folder, exactly the way the brief asks.",
+    "Last step: <b>seven fairness checks</b>. A task only leaves the factory if it passes them.",
+  ];
+  p.innerHTML = `<div class="guide"><img src="/assets/tasky.svg" alt="Tasky"><div class="bubble">${TALK[cur]}</div></div>` + bodies[cur]();
   await after();
   document.getElementById("prev").onclick = () => { cur--; renderStep(); };
   document.getElementById("next").onclick = () => { done.add(cur); cur = (cur + 1) % STEPS.length; renderStep(); };

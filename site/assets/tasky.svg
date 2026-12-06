@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 210" role="img" aria-label="Tasky, the Taskwright mascot">
+  <defs>
+    <filter id="fur" x="-15%" y="-15%" width="130%" height="130%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.32" numOctaves="2" seed="4" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="9" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <filter id="soft" x="-15%" y="-15%" width="130%" height="130%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.4" numOctaves="1" seed="9" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="5"/>
+    </filter>
+    <radialGradient id="body" cx="40%" cy="32%" r="75%">
+      <stop offset="0" stop-color="#a59bff"/>
+      <stop offset=".55" stop-color="#6d5df5"/>
+      <stop offset="1" stop-color="#4c3fd1"/>
+    </radialGradient>
+    <radialGradient id="belly" cx="50%" cy="40%" r="60%">
+      <stop offset="0" stop-color="#f3f0ff"/>
+      <stop offset="1" stop-color="#d9d3ff"/>
+    </radialGradient>
+    <linearGradient id="hat" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fde047"/>
+      <stop offset="1" stop-color="#f59e0b"/>
+    </linearGradient>
+    <style>
+      .bob{animation:bob 3.2s ease-in-out infinite;transform-origin:100px 200px}
+      .eyes{animation:blink 4.6s infinite;transform-origin:100px 108px}
+      .wave{animation:wave 3.2s ease-in-out infinite;transform-origin:150px 140px}
+      @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+      @keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+      @keyframes wave{0%,100%{transform:rotate(0)}50%{transform:rotate(-8deg)}}
+    </style>
+  </defs>
+
+  <ellipse cx="100" cy="202" rx="52" ry="6" fill="#0b1020" opacity=".12"/>
+  <g class="bob">
+    <!-- feet -->
+    <ellipse cx="76" cy="188" rx="17" ry="10" fill="#4c3fd1" filter="url(#soft)"/>
+    <ellipse cx="124" cy="188" rx="17" ry="10" fill="#4c3fd1" filter="url(#soft)"/>
+    <!-- ears -->
+    <path d="M46 76 Q30 34 66 46 Q70 62 62 80Z" fill="#5b4be3" filter="url(#fur)"/>
+    <path d="M154 76 Q170 34 134 46 Q130 62 138 80Z" fill="#5b4be3" filter="url(#fur)"/>
+    <path d="M48 68 Q40 44 62 51 Q63 61 58 70Z" fill="#f9a8d4" opacity=".8"/>
+    <path d="M152 68 Q160 44 138 51 Q137 61 142 70Z" fill="#f9a8d4" opacity=".8"/>
+    <!-- fluffy body -->
+    <circle cx="100" cy="118" r="70" fill="url(#body)" filter="url(#fur)"/>
+    <ellipse cx="100" cy="158" rx="37" ry="25" fill="url(#belly)" filter="url(#soft)"/>
+    <!-- hard hat -->
+    <path d="M66 62 Q100 22 134 62Z" fill="url(#hat)"/>
+    <rect x="60" y="58" width="80" height="10" rx="5" fill="#f59e0b"/>
+    <rect x="96" y="30" width="8" height="30" rx="4" fill="#fde68a" opacity=".9"/>
+    <!-- face -->
+    <g class="eyes">
+      <ellipse cx="78" cy="106" rx="14" ry="16" fill="#fff"/>
+      <ellipse cx="122" cy="106" rx="14" ry="16" fill="#fff"/>
+      <circle cx="81" cy="109" r="9" fill="#0b1020"/>
+      <circle cx="119" cy="109" r="9" fill="#0b1020"/>
+      <circle cx="84" cy="105" r="3.4" fill="#fff"/>
+      <circle cx="122" cy="105" r="3.4" fill="#fff"/>
+      <circle cx="78" cy="113" r="1.5" fill="#fff" opacity=".8"/>
+      <circle cx="116" cy="113" r="1.5" fill="#fff" opacity=".8"/>
+    </g>
+    <ellipse cx="62" cy="126" rx="9" ry="5.5" fill="#f472b6" opacity=".55"/>
+    <ellipse cx="138" cy="126" rx="9" ry="5.5" fill="#f472b6" opacity=".55"/>
+    <path d="M92 125 Q100 133 108 125" stroke="#0b1020" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+    <path d="M97 129 Q100 135 103 129Z" fill="#f472b6"/>
+    <!-- left paw -->
+    <ellipse cx="46" cy="146" rx="13" ry="10" fill="#5b4be3" filter="url(#soft)" transform="rotate(-25 46 146)"/>
+    <!-- right paw holding a check badge -->
+    <g class="wave">
+      <circle cx="160" cy="132" r="17" fill="#10b981" stroke="#fff" stroke-width="3"/>
+      <path d="M151 132 l6 6 l11 -12" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <ellipse cx="148" cy="146" rx="12" ry="9" fill="#5b4be3" filter="url(#soft)"/>
+    </g>
+  </g>
+</svg>
