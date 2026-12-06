@@ -12,7 +12,6 @@
 <p align="center">
   <a href="https://taskwright-eight.vercel.app"><b>Live site</b></a> ·
   <a href="TECHNICAL.md">Technical explanation</a> ·
-  <a href="DEMO.md">Demo script</a> ·
   <a href="tasks/click-duration-type">Sample task</a>
 </p>
 
@@ -218,7 +217,6 @@ site data with `uv run python scripts/build_site.py`.
 ## Documents
 
 - [TECHNICAL.md](TECHNICAL.md): design decisions, assumptions, models, every tool used, variation strategy, evidence
-- [DEMO.md](DEMO.md): the walkthrough video script
 - [PLAN.md](PLAN.md): the original build plan
 
 <p align="center">

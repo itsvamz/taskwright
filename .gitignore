@@ -8,3 +8,4 @@ jobs/
 .DS_Store
 !.env.example
 demo/
+DEMO.md
