@@ -68,7 +68,7 @@ function home() {
   return `
   <div class="hero"><div class="wrap">
     <div class="fade">
-      <span class="eyebrow"><i data-lucide="sparkles"></i> Team Inowright · Innodata AI Hackathon · Track 1</span>
+      <span class="eyebrow"><i data-lucide="sparkles"></i> Team Tasky · Innodata AI Hackathon · Track 1</span>
       <h1>AI coding benchmarks are leaking. <em>We make fresh ones, and prove they're fair.</em></h1>
       <p class="lead">Taskwright reads a real repository, invents features that don't exist yet, and turns each one into a
         Harbor task package: a spec, hidden tests and a reference solution. A task is kept only if it passes 7 automatic checks.</p>

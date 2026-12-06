@@ -1,4 +1,4 @@
-# Taskwright: technical explanation (team Inowright)
+# Taskwright: technical explanation (team Tasky)
 
 Innodata AI Hackathon, Track 1 (Coding Task Factory).
 Repository under test: [pallets/click](https://github.com/pallets/click), tag `8.5.1`, commit

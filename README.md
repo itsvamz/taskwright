@@ -6,7 +6,7 @@
 
 <p align="center">
   <b>A factory that makes fresh coding tasks for testing AI, and proves every one is fair.</b><br>
-  Team <b>Inowright</b> · Innodata AI Hackathon · Track 1: Coding Task Factory
+  Team <b>Tasky</b> · Innodata AI Hackathon · Track 1: Coding Task Factory
 </p>
 
 <p align="center">
@@ -223,5 +223,5 @@ site data with `uv run python scripts/build_site.py`.
 
 <p align="center">
   <img src="site/assets/tasky.svg" width="60" alt=""><br>
-  <sub>Made by team Inowright · Tasky says hi</sub>
+  <sub>Made by team Tasky · Tasky says hi</sub>
 </p>

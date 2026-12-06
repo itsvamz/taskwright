@@ -1,4 +1,4 @@
-# Demo video script: Taskwright by team Inowright, starring Tasky
+# Demo video script: Taskwright by team Tasky, starring Tasky
 
 **Length:** about 5½ minutes. **Screens you need:** the website (Vercel link), a terminal in the project folder, and the GitHub repo.
 
@@ -22,7 +22,7 @@
    - a terminal in the project folder, with a large font (Cmd + a few times).
 4. Do a quick test run of the two Harbor commands from Part 7, so the Docker images are already built and nothing is slow when you record.
 5. Record with QuickTime (File → New Screen Recording) or OBS. Speak close to the mic.
-6. **Title card (3 seconds):** a big Tasky (open `site/assets/tasky.svg` in the browser and zoom in) with the text "Taskwright · team Inowright".
+6. **Title card (3 seconds):** a big Tasky (open `site/assets/tasky.svg` in the browser and zoom in) with the text "Taskwright · team Tasky".
 
 ---
 
@@ -36,7 +36,7 @@
 **Say:**
 > That's happening right now. AI coding tools are graded on public sets of coding tasks, and those tasks leak into the AI's training data. So a high score might just mean a good memory.
 >
-> We are team Inowright, and this is Taskwright, a factory that makes brand-new coding tasks and proves each one is fair. And this is Tasky. He runs the factory, and today he's taking you on the tour.
+> We are team Tasky, and this is Taskwright, a factory that makes brand-new coding tasks and proves each one is fair. And this is Tasky, our mascot. Our team is named after him. He runs the factory, and today he's taking you on the tour.
 
 **Scroll** to the "Hi, I'm Tasky!" band and hover near him so his eyes follow the mouse.
 
@@ -172,7 +172,7 @@ harbor run -p tasks/click-duration-type -a oracle -k 1 -o jobs/oracle --no-delet
 **Say:**
 > Everything is on GitHub: the code, the task packages, every run log, and a technical document that names every tool and model we used. A judge can set it up with a few commands from the README, or with our Dockerfile.
 >
-> Fresh tasks, proven fair, made by a factory, on a laptop, for free. We are team Inowright, and this is Tasky. Thanks for watching!
+> Fresh tasks, proven fair, made by a factory, on a laptop, for free. We are team Tasky. Thanks for watching, and Tasky says bye!
 
 ---
 
