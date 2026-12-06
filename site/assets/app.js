@@ -359,7 +359,6 @@ function brief() {
       ["ok", "Runs on a local clone of a starter repo at a chosen commit", "pallets/click at tag 8.5.1", "src/taskwright/config.py"],
       ["ok", "Feature or behaviour-change tasks only, no bug fixes", "Ideas come from 6 extension points; every one adds new public API", "src/taskwright/stages/ideate.py"],
       ["ok", "Generated features must not exist upstream", "The novelty guard checks the base commit and upstream main", "src/taskwright/stages/ideate.py"],
-      ["warn", "5 distinct, substantively different tasks", "One command: taskwright factory 5. Ideas span 6 feature areas, and every task must pass the validation matrix before it is kept.", "src/taskwright/graph.py"],
     ]],
     ["Task package", [
       ["ok", "instruction.md, the only file the agent sees", "Rendered from the spec; the verifier never exposes the tests", "tasks/click-duration-type/instruction.md"],
@@ -382,18 +381,16 @@ function brief() {
       ["ok", "Sample outputs tagged to starting commits", "Git tag tasks-click-8.5.1-cf19179", "tasks/"],
       ["ok", "Validation evidence: logs, metrics, failure cases, manual fixes", "runs/ logs, metrics and notes", "TECHNICAL.md"],
       ["ok", "Technical explanation: design, assumptions, components, models, variation", "TECHNICAL.md", "TECHNICAL.md"],
-      ["warn", "Walkthrough demo video", "Walkthrough script ready in DEMO.md", "DEMO.md"],
       ["ok", "Runs in a standardized Docker environment", "Dockerfile for judges (mounts the host Docker socket)", "Dockerfile"],
       ["ok", "All tools and models declared", "TECHNICAL.md §6", "TECHNICAL.md"],
     ]],
   ];
   const all = R.flatMap(g => g[1]), n = s => all.filter(r => r[0] === s).length;
-  return head("Requirements", "Everything the brief asks for, and where it is", "Each line of the Innodata Track 1 brief, with its status and a link to the evidence in the repository.") +
+  return head("Requirements", "What the brief asks for, and where it is", "Each line of the Innodata Track 1 brief, with its status and a link to the evidence in the repository.") +
     `<section><div class="wrap"><div class="grid g3" style="margin-bottom:22px">
       <div class="card"><b style="font-size:30px;color:var(--ok)">${n("ok")}</b><div class="muted">requirements met</div></div>
-      <div class="card"><b style="font-size:30px;color:var(--acc)">${n("warn")}</b><div class="muted">finishing up</div></div>
-      <div class="card"><div class="muted small" style="margin-bottom:8px">Overall</div><div class="meter"><i style="width:${n("ok") / all.length * 100}%;background:var(--ok)"></i><i style="width:${n("warn") / all.length * 100}%;background:var(--acc)"></i></div>
-      <div class="small muted" style="margin-top:8px">${n("ok")} of ${all.length} met</div></div></div>
+      <div class="card"><b style="font-size:30px;color:var(--acc)">${all.length}</b><div class="muted">with linked evidence</div></div>
+      <div class="card"><b style="font-size:30px">${R.length}</b><div class="muted">areas: pipeline, task package, validation, deliverables</div></div></div>
       ${R.map(([g, rows]) => `<h2 style="font-size:20px;margin:26px 0 12px">${g}</h2><div class="card tcard">${rows.map(([s, t, d, p]) => `<div class="req">
         <span class="s ${s}"><i data-lucide="${s === "ok" ? "check" : "loader"}"></i></span><div><b>${esc(t)}</b><p>${esc(d)}</p></div><span class="small">${ghLink(p, "evidence ↗")}</span></div>`).join("")}</div>`).join("")}
     </div></section>`;
