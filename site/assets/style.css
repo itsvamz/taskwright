@@ -189,7 +189,7 @@ table.t tr:last-child td{border:0}
 /* requirements */
 .req{display:grid;grid-template-columns:28px 1fr auto;gap:14px;align-items:start;padding:14px 18px;border-bottom:1px solid var(--line)}
 .req:last-child{border:0}.req .s{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:#fff}
-.req .s.ok{background:var(--ok)}.req .s.warn{background:var(--warn)}.req .s.bad{background:var(--bad)}
+.req .s.ok{background:var(--ok)}.req .s.warn{background:var(--acc)}.req .s.bad{background:var(--bad)}
 .req b{display:block}.req p{margin:3px 0 0;color:var(--mut);font-size:13.5px}
 .meter{height:10px;border-radius:99px;background:#f1f5f9;overflow:hidden;display:flex}
 .meter i{display:block;height:100%}

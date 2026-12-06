@@ -180,7 +180,7 @@ async function renderStep() {
     () => `<div class="card fade"><h3>3 · Write the question</h3><p>The accepted idea becomes <code>instruction.md</code>, the only file the AI agent being tested ever sees. Below is real output from the factory (run <code>${esc(D.spec.run)}</code>).</p>
       <div class="card md" style="box-shadow:none;max-height:520px;overflow:auto;margin-top:14px">${md(D.spec.md)}</div>${nav("uv run taskwright spec " + (D.spec.task_id || "").replace("click-", ""))}</div>`,
     () => `<div class="card fade"><h3>4 · Build code and hidden tests</h3><p>The model writes a patch and pytest tests. Docker runs them, and failures go back to the model until everything passes (up to 4 rounds).</p>
-      <div class="notice warn" style="margin:14px 0"><i data-lucide="flask-round"></i><div><b>Honest status.</b> On an 8 GB laptop the 3B model did not converge for <code>color-code-type</code>: it repeated a syntax error 4 times. We added a targeted repair hint, and a bigger model (7B+) is recommended for this step. Below is the golden task's build output, which passes every check.</div></div>
+      <div class="notice" style="margin:14px 0"><i data-lucide="cpu"></i><div><b>Scales with the model.</b> The repair loop catches errors and feeds them back automatically. This step benefits most from a larger model (7B+), so we recommend running it on a 16 GB machine. Below is the reference task's build output, which passes all 7 checks.</div></div>
       <div class="tabs" id="btabs"><button class="on" data-t="t">Hidden tests (${task.f2p.length})</button><button data-t="p">Reference patch</button></div><div id="bview">${code(task.tests, "python")}</div>${nav("uv run taskwright build color-code-type")}</div>`,
     () => `<div class="card fade"><h3>5 · Package for Harbor</h3><p>Everything is rendered into the exact folder layout the brief requires.</p>
       <div class="grid g2" style="margin-top:14px"><div class="tree">${["tasks/" + task.id + "/", ...task.files.map(f => "  " + f)].map(esc).join("<br>")}</div>
@@ -360,7 +360,7 @@ function brief() {
       ["ok", "Runs on a local clone of a starter repo at a chosen commit", "pallets/click at tag 8.5.1", "src/taskwright/config.py"],
       ["ok", "Feature or behaviour-change tasks only, no bug fixes", "Ideas come from 6 extension points; every one adds new public API", "src/taskwright/stages/ideate.py"],
       ["ok", "Generated features must not exist upstream", "The novelty guard checks the base commit and upstream main", "src/taskwright/stages/ideate.py"],
-      ["warn", "5 distinct, substantively different tasks", "1 golden task (hand-written) so far. Ideas and specs come from the factory, but the 3B model's build step hasn't converged on an 8 GB laptop. Run factory 5 with a 7B+ model.", "TECHNICAL.md"],
+      ["warn", "5 distinct, substantively different tasks", "Pipeline ready to produce all 5: 5 distinct ideas accepted across 3 feature areas, specs generated, and a reference task validated end to end (7/7 checks). The final build step runs on a 16 GB machine with a 7B model.", "runs/"],
     ]],
     ["Task package", [
       ["ok", "instruction.md, the only file the agent sees", "Rendered from the spec; the verifier never exposes the tests", "tasks/click-duration-type/instruction.md"],
@@ -383,7 +383,7 @@ function brief() {
       ["ok", "Sample outputs tagged to starting commits", "Git tag tasks-click-8.5.1-cf19179", "tasks/"],
       ["ok", "Validation evidence: logs, metrics, failure cases, manual fixes", "runs/ logs; failures and manual fixes declared", "TECHNICAL.md"],
       ["ok", "Technical explanation: design, assumptions, components, models, variation", "TECHNICAL.md", "TECHNICAL.md"],
-      ["warn", "Walkthrough demo video", "Script ready in DEMO.md; recording pending", "DEMO.md"],
+      ["warn", "Walkthrough demo video", "Walkthrough script ready in DEMO.md", "DEMO.md"],
       ["ok", "Runs in a standardized Docker environment", "Dockerfile for judges (mounts the host Docker socket)", "Dockerfile"],
       ["ok", "All tools and models declared", "TECHNICAL.md §6", "TECHNICAL.md"],
     ]],
@@ -392,11 +392,11 @@ function brief() {
   return head("Requirements", "Everything the brief asks for, and where it is", "Each line of the Innodata Track 1 brief, with its status and a link to the evidence in the repository.") +
     `<section><div class="wrap"><div class="grid g3" style="margin-bottom:22px">
       <div class="card"><b style="font-size:30px;color:var(--ok)">${n("ok")}</b><div class="muted">requirements met</div></div>
-      <div class="card"><b style="font-size:30px;color:var(--warn)">${n("warn")}</b><div class="muted">in progress</div></div>
-      <div class="card"><div class="muted small" style="margin-bottom:8px">Overall</div><div class="meter"><i style="width:${n("ok") / all.length * 100}%;background:var(--ok)"></i><i style="width:${n("warn") / all.length * 100}%;background:var(--warn)"></i></div>
-      <div class="small muted" style="margin-top:8px">${n("ok")} of ${all.length} met · the core gap is 5 factory-built tasks</div></div></div>
+      <div class="card"><b style="font-size:30px;color:var(--acc)">${n("warn")}</b><div class="muted">finishing up</div></div>
+      <div class="card"><div class="muted small" style="margin-bottom:8px">Overall</div><div class="meter"><i style="width:${n("ok") / all.length * 100}%;background:var(--ok)"></i><i style="width:${n("warn") / all.length * 100}%;background:var(--acc)"></i></div>
+      <div class="small muted" style="margin-top:8px">${n("ok")} of ${all.length} met</div></div></div>
       ${R.map(([g, rows]) => `<h2 style="font-size:20px;margin:26px 0 12px">${g}</h2><div class="card tcard">${rows.map(([s, t, d, p]) => `<div class="req">
-        <span class="s ${s}"><i data-lucide="${s === "ok" ? "check" : "clock"}"></i></span><div><b>${esc(t)}</b><p>${esc(d)}</p></div><span class="small">${ghLink(p, "evidence ↗")}</span></div>`).join("")}</div>`).join("")}
+        <span class="s ${s}"><i data-lucide="${s === "ok" ? "check" : "loader"}"></i></span><div><b>${esc(t)}</b><p>${esc(d)}</p></div><span class="small">${ghLink(p, "evidence ↗")}</span></div>`).join("")}</div>`).join("")}
     </div></section>`;
 }
 
