@@ -52,12 +52,14 @@
     <g class="eyes">
       <ellipse cx="78" cy="106" rx="14" ry="16" fill="#fff"/>
       <ellipse cx="122" cy="106" rx="14" ry="16" fill="#fff"/>
+      <g class="pupils">
       <circle cx="81" cy="109" r="9" fill="#0b1020"/>
       <circle cx="119" cy="109" r="9" fill="#0b1020"/>
       <circle cx="84" cy="105" r="3.4" fill="#fff"/>
       <circle cx="122" cy="105" r="3.4" fill="#fff"/>
       <circle cx="78" cy="113" r="1.5" fill="#fff" opacity=".8"/>
       <circle cx="116" cy="113" r="1.5" fill="#fff" opacity=".8"/>
+      </g>
     </g>
     <ellipse cx="62" cy="126" rx="9" ry="5.5" fill="#f472b6" opacity=".55"/>
     <ellipse cx="138" cy="126" rx="9" ry="5.5" fill="#f472b6" opacity=".55"/>

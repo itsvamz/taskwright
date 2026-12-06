@@ -36,8 +36,8 @@ const gateCard = ([k, name, how, icon], r, extra = "") => {
   return `<div class="gate ${st}" data-gate="${k}"><div class="gh2"><span class="num">${k.slice(0, 2)}</span>${name}</div>
     <small>${how}</small><code>${esc(r ? r.summary : "not run")}</code>${extra}</div>`;
 };
-const hbar = (rows, color) => `<div class="hbar">${rows.map(([l, n]) => `<div class="r"><span class="l" title="${esc(l)}">${esc(l)}</span>
-  <div class="t"><div class="f" data-w="${(n / Math.max(...rows.map(r => r[1]))) * 100}" ${color ? `style="background:${color}"` : ""}></div></div><span class="n">${fmt(n)}</span></div>`).join("")}</div>`;
+const hbar = (rows, color) => `<div class="hbar">${rows.map(([l, n, of]) => `<div class="r"><span class="l" title="${esc(l)}">${esc(l)}</span>
+  <div class="t"><div class="f" data-w="${(n / (of || Math.max(...rows.map(r => r[1])))) * 100}" ${color ? `style="background:${color}"` : ""}></div></div><span class="n">${fmt(n)}</span></div>`).join("")}</div>`;
 const PAL = ["#4f46e5", "#7c3aed", "#0891b2", "#059669", "#d97706", "#e11d48", "#64748b"];
 function donut(parts, label, size = 170, pal = PAL) {
   const tot = parts.reduce((a, p) => a + p[1], 0) || 1; let acc = 0; const R = 15.9155;
@@ -270,8 +270,8 @@ function testing() {
       `<div class="card"><div class="formula"><div class="fbox"><i data-lucide="bot"></i><b>Agent's code</b><span class="small muted">src/ only</span></div><span class="arrow"><i data-lucide="arrow-right"></i></span>
        <div class="fbox"><b>Any of ${fmt(task.p2p)} old tests broken?</b><span class="small muted">pass_to_pass</span></div><span class="arrow">yes →</span><div class="fbox z"><b>0.0</b><span class="small">reward</span></div>
        <span class="arrow">no →</span><div class="fbox o"><b>passed ÷ ${task.f2p.length}</b><span class="small">share of hidden tests</span></div></div></div>
-       <div class="grid g2" style="margin-top:16px"><div class="card"><h3>nop agent (does nothing)</h3><p class="muted">Expected 0.0</p>${hbar([["hidden tests passed", g2.f2p?.passed ?? 0], ["old tests passed", g2.p2p?.passed ?? 0]], "#94a3b8")}<p><span class="chip ok">reward ${g2.reward}</span></p></div>
-       <div class="card"><h3>oracle agent (answer key)</h3><p class="muted">Expected 1.0</p>${hbar([["hidden tests passed", g3.f2p?.passed ?? 0], ["old tests passed", g3.p2p?.passed ?? 0]], "#059669")}<p><span class="chip ok">reward ${g3.reward}</span></p></div></div>`) +
+       <div class="grid g2" style="margin-top:16px"><div class="card"><h3>nop agent (does nothing)</h3><p class="muted">Expected 0.0</p>${hbar([["hidden tests passed", g2.f2p?.passed ?? 0, g2.f2p?.total], ["old tests passed", g2.p2p?.passed ?? 0, g2.p2p?.total]], "#94a3b8")}<p><span class="chip ok">reward ${g2.reward}</span></p></div>
+       <div class="card"><h3>oracle agent (answer key)</h3><p class="muted">Expected 1.0</p>${hbar([["hidden tests passed", g3.f2p?.passed ?? 0, g3.f2p?.total], ["old tests passed", g3.p2p?.passed ?? 0, g3.p2p?.total]], "#059669")}<p><span class="chip ok">reward ${g3.reward}</span></p></div></div>`) +
     sec("Layer 2 · Seven checks per task", "Results below are real, from <code>runs/gate-" + task.id + "/</code>.", `<div class="gates">${GATES.map(g => gateCard(g, G[g[0]])).join("")}</div>`) +
     sec("Inside the checks", "", `<div class="grid g3">
       <div class="card">${ic("bug", "ro")}<h3>G5 · Mutation testing</h3>${donut([["killed", mut.killed || 0], ["survived", (mut.survived || []).length], ["errors", mut.errors || 0]], [`${Math.round((mut.kill_rate || 0) * 100)}%`, "kill rate"], 140, ["#059669", "#e11d48", "#d97706"])}
@@ -409,6 +409,38 @@ function brief() {
     </div></section>`;
 }
 
+// ---------- Tasky companion ----------
+const TIPS = {
+  "": ["Hi, I'm <b>Tasky</b>! I'll follow you around. Click me any time for a tip.", "Start with the <b>Playground</b> to watch me build a task step by step."],
+  factory: ["This diagram is drawn from my <b>real code</b>. Dashed arrows are decisions I make.", "Purple steps use the AI. Blue steps are plain code that decides yes or no."],
+  run: ["Click through each step. I'm explaining as we go!", "Try <b>Invent</b>: pick a feature area and see which ideas I keep, and why."],
+  tasks: ["Open <b>The question</b> tab. That's all the AI being tested gets to see.", "The <b>Answer key</b> tab is the patch that must score exactly 1.0."],
+  testing: ["Doing nothing must score <b>0</b>, and the answer key must score <b>1</b>. I check both.", "I planted 24 bugs in the answer key, and the tests caught <b>all 24</b>."],
+  data: ["Filter the idea table to see <b>why</b> I kept or rejected each idea.", "Every task must keep all <b>2,434</b> of Click's own tests passing."],
+  ai: ["I run on a <b>free, open model</b> on a laptop. No paid APIs, no keys.", "The AI only suggests. <b>Plain code</b> makes every yes/no decision."],
+  brief: ["Every line links to its proof on GitHub. Click <b>evidence</b>.", "Same brief, same commands: nop gives 0.0, oracle gives 1.0."],
+};
+const buddy = document.getElementById("buddy"), bimg = document.getElementById("bimg"), btext = document.getElementById("bbltext");
+let tipKey = "", tipIdx = 0, tipTimer;
+fetch("/assets/tasky.svg").then(r => r.text()).then(svg => { bimg.innerHTML = svg; });
+function say(html, ms = 7000) {
+  btext.innerHTML = html; buddy.classList.add("talk");
+  clearTimeout(tipTimer); tipTimer = setTimeout(() => buddy.classList.remove("talk"), ms);
+}
+function buddyRoute(key) {
+  tipKey = key in TIPS ? key : ""; tipIdx = 0;
+  buddy.classList.remove("hop"); void buddy.offsetWidth; buddy.classList.add("hop");
+  setTimeout(() => say(TIPS[tipKey][0]), 450);
+}
+bimg.onclick = () => { tipIdx = (tipIdx + 1) % TIPS[tipKey].length; buddy.classList.remove("hop"); void buddy.offsetWidth; buddy.classList.add("hop"); say(TIPS[tipKey][tipIdx]); };
+document.getElementById("bx").onclick = () => buddy.classList.remove("talk");
+document.addEventListener("mousemove", e => {
+  const p = bimg.querySelector(".pupils"); if (!p) return;
+  const r = bimg.getBoundingClientRect(), dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height * 0.5);
+  const d = Math.hypot(dx, dy) || 1, k = Math.min(4, d / 60);
+  p.style.transform = `translate(${(dx / d) * k}px, ${(dy / d) * k}px)`;
+});
+
 // ---------- router ----------
 const ROUTES = { "": [home, homeFx], factory: [factory], run: [play, renderStep], tasks: [tasks, tasksFx], testing: [testing], data: [data, dataFx], ai: [ai], brief: [brief] };
 async function route() {
@@ -418,6 +450,7 @@ async function route() {
   document.querySelectorAll(".nav a").forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#/" + key));
   document.getElementById("nav").classList.remove("open");
   window.scrollTo(0, 0);
+  buddyRoute(key);
   await after();
   if (fx) fx();
 }
