@@ -87,7 +87,7 @@ function home() {
     <div class="stat"><b>${fmt(task.p2p)}</b><span>existing tests guarded per task</span></div>
     <div class="stat"><b>${task.f2p.length}</b><span>hidden feature tests in the reference task</span></div>
     <div class="stat"><b>${mut.killed ?? "–"}/${mut.run ?? "–"}</b><span>planted bugs caught</span></div>
-    <div class="stat"><b>${D.ideas.length}</b><span>AI ideas screened, each with a reason</span></div>
+    <div class="stat"><b>${D.ideas.length}</b><span>AI ideas screened, ${D.ideas.filter(i => i.accepted).length} kept, each with a reason</span></div>
     <div class="stat"><b>$0</b><span>API cost: free local model</span></div>
   </div></div>
   <section><div class="wrap"><div class="meet"><img src="/assets/tasky.svg" alt="Tasky, the Taskwright mascot">
