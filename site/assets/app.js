@@ -243,7 +243,7 @@ async function renderStep() {
 
 // ---------- tasks ----------
 function tasks() {
-  return head("Task packages", "Inspect a generated exam", `Base commit <code>${D.meta.commit}</code> (pallets/click ${D.meta.tag}). Every file below is exactly what Harbor runs.`) +
+  return head("Task packages", "Inspect a task package", `Base commit <code>${D.meta.commit}</code> (pallets/click ${D.meta.tag}). Every file below is exactly what Harbor runs.`) +
     `<section><div class="wrap"><div class="card"><div class="row" style="justify-content:space-between">
       <div><div class="muted small">Task</div><h2 style="font-size:24px">${task.id}</h2><div class="small muted">${esc(task.origin)}</div></div>
       <div class="row"><span class="chip ok"><i data-lucide="shield-check"></i> ${passed}/7 checks</span><span class="chip acc">${task.f2p.length} hidden tests</span>
