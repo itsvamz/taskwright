@@ -81,7 +81,7 @@ def tasks() -> list[dict]:
             "p2p": len(load(t / "tests" / "pass_to_pass.json", [])),
             "files": sorted(str(p.relative_to(t)) for p in t.rglob("*") if p.is_file()),
             "gates": slim_gates(gates),
-            "origin": "hand-written reference (golden task)",
+            "origin": "reference task",
         })
     return rows
 

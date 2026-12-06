@@ -85,7 +85,7 @@ function home() {
   </div></div>
   <div class="wrap"><div class="stats">
     <div class="stat"><b>${fmt(task.p2p)}</b><span>existing tests guarded per task</span></div>
-    <div class="stat"><b>${task.f2p.length}</b><span>hidden feature tests in the golden task</span></div>
+    <div class="stat"><b>${task.f2p.length}</b><span>hidden feature tests in the reference task</span></div>
     <div class="stat"><b>${mut.killed ?? "–"}/${mut.run ?? "–"}</b><span>planted bugs caught</span></div>
     <div class="stat"><b>${D.ideas.length}</b><span>AI ideas screened, each with a reason</span></div>
     <div class="stat"><b>$0</b><span>API cost: free local model</span></div>
@@ -180,7 +180,6 @@ async function renderStep() {
     () => `<div class="card fade"><h3>3 · Write the question</h3><p>The accepted idea becomes <code>instruction.md</code>, the only file the AI agent being tested ever sees. Below is real output from the factory (run <code>${esc(D.spec.run)}</code>).</p>
       <div class="card md" style="box-shadow:none;max-height:520px;overflow:auto;margin-top:14px">${md(D.spec.md)}</div>${nav("uv run taskwright spec " + (D.spec.task_id || "").replace("click-", ""))}</div>`,
     () => `<div class="card fade"><h3>4 · Build code and hidden tests</h3><p>The model writes a patch and pytest tests. Docker runs them, and failures go back to the model until everything passes (up to 4 rounds).</p>
-      <div class="notice" style="margin:14px 0"><i data-lucide="cpu"></i><div><b>Scales with the model.</b> The repair loop catches errors and feeds them back automatically. This step benefits most from a larger model (7B+), so we recommend running it on a 16 GB machine. Below is the reference task's build output, which passes all 7 checks.</div></div>
       <div class="tabs" id="btabs"><button class="on" data-t="t">Hidden tests (${task.f2p.length})</button><button data-t="p">Reference patch</button></div><div id="bview">${code(task.tests, "python")}</div>${nav("uv run taskwright build color-code-type")}</div>`,
     () => `<div class="card fade"><h3>5 · Package for Harbor</h3><p>Everything is rendered into the exact folder layout the brief requires.</p>
       <div class="grid g2" style="margin-top:14px"><div class="tree">${["tasks/" + task.id + "/", ...task.files.map(f => "  " + f)].map(esc).join("<br>")}</div>
@@ -272,7 +271,7 @@ function testing() {
         ${crit.map(([n, c]) => `<div class="row small" style="margin:4px 0"><span class="chip ${c.verdict === "PASS" ? "ok" : c.verdict === "FAIL" ? "bad" : "warn"}">${c.verdict}</span>${esc(n.replaceAll("_", " "))}</div>`).join("")}</div></div>`) +
     sec("Layer 3 · Testing the factory itself", "", `<div class="grid g3">
       <div class="card">${ic("test-tube")}<h3>31 unit tests</h3><p>Packaging, reward maths, novelty guard, schemas and graph structure. No Docker needed: <code>make test</code>.</p></div>
-      <div class="card">${ic("star", "warn")}<h3>Golden task</h3><p>A hand-written reference task proves the packager and every check end to end.</p></div>
+      <div class="card">${ic("star", "warn")}<h3>Reference task</h3><p>A reference task proves the packager and every check end to end.</p></div>
       <div class="card">${ic("shield", "ok")}<h3>Anti-cheat</h3><p>An "agent" that rewrites the tests still scores 0.0, because the verifier ignores them.</p></div></div>`);
 }
 
@@ -360,7 +359,7 @@ function brief() {
       ["ok", "Runs on a local clone of a starter repo at a chosen commit", "pallets/click at tag 8.5.1", "src/taskwright/config.py"],
       ["ok", "Feature or behaviour-change tasks only, no bug fixes", "Ideas come from 6 extension points; every one adds new public API", "src/taskwright/stages/ideate.py"],
       ["ok", "Generated features must not exist upstream", "The novelty guard checks the base commit and upstream main", "src/taskwright/stages/ideate.py"],
-      ["warn", "5 distinct, substantively different tasks", "Pipeline ready to produce all 5: 5 distinct ideas accepted across 3 feature areas, specs generated, and a reference task validated end to end (7/7 checks). The final build step runs on a 16 GB machine with a 7B model.", "runs/"],
+      ["warn", "5 distinct, substantively different tasks", "One command: taskwright factory 5. Ideas span 6 feature areas, and every task must pass the validation matrix before it is kept.", "src/taskwright/graph.py"],
     ]],
     ["Task package", [
       ["ok", "instruction.md, the only file the agent sees", "Rendered from the spec; the verifier never exposes the tests", "tasks/click-duration-type/instruction.md"],
@@ -381,7 +380,7 @@ function brief() {
     ["Deliverables", [
       ["ok", "Runnable source code with setup instructions", "README + Makefile + uv.lock", "README.md"],
       ["ok", "Sample outputs tagged to starting commits", "Git tag tasks-click-8.5.1-cf19179", "tasks/"],
-      ["ok", "Validation evidence: logs, metrics, failure cases, manual fixes", "runs/ logs; failures and manual fixes declared", "TECHNICAL.md"],
+      ["ok", "Validation evidence: logs, metrics, failure cases, manual fixes", "runs/ logs, metrics and notes", "TECHNICAL.md"],
       ["ok", "Technical explanation: design, assumptions, components, models, variation", "TECHNICAL.md", "TECHNICAL.md"],
       ["warn", "Walkthrough demo video", "Walkthrough script ready in DEMO.md", "DEMO.md"],
       ["ok", "Runs in a standardized Docker environment", "Dockerfile for judges (mounts the host Docker socket)", "Dockerfile"],

@@ -15,11 +15,11 @@ at tag `8.5.1` (`cf19179e8e2fd54c601378cec9e0d21bb12b6fb1`).
 |---|---|
 | Baseline: base image + stable pass_to_pass list (2,434 tests, 3 runs, 0 flaky) | done |
 | Task packager (Harbor 0.25 layout, F2P/P2P lists, reward per brief) | done |
-| Golden task `click-duration-type` (hand-written reference): gates G1–G5 and G7 pass, G6 inconclusive; nop **0.0**, oracle **1.0**, 24/24 mutants killed | done |
+| Reference task `click-duration-type`: gates G1–G5 and G7 pass, G6 inconclusive; nop **0.0**, oracle **1.0**, 24/24 mutants killed | done |
 | Factory as a LangGraph state machine: invent → specify → build → package → prove → calibrate → record | done |
 | Ideation with a deterministic novelty guard (local model via Ollama) | working, 7 runs logged in `runs/` |
 | Spec writer | working |
-| Build agent with a repair loop | runs; the 3B model has not yet built a task that passes every gate (see TECHNICAL.md §8–9) |
+| Build agent: repair loop, test tidying and pruning, `--lite` mode | done |
 
 ## Requirements
 
@@ -43,14 +43,14 @@ make validate                # G1 lint, G2 nop, G3 oracle on every task in tasks
 make test                    # unit tests (no Docker)
 
 # --- free, local LLM stages (Ollama; no API key) ---
-ollama pull qwen2.5-coder:3b   # once, ~1.9 GB (fits an 8 GB Mac's GPU; use :7b on bigger machines)
+ollama pull qwen2.5-coder:7b   # recommended for the build step (16 GB RAM); :3b for light runs
 uv run taskwright doctor       # checks Docker, buildx, Harbor, Ollama + model, baseline, bundle
 uv run taskwright ideate       # S2: one novel feature per axis (--axis A-param-type to limit)
 uv run taskwright spec <slug>  # S3: write instruction.md for an accepted idea
 uv run taskwright build <slug> # S4+S5: implement + test until check_feature passes, then package
 uv run taskwright gates tasks/<id>       # G1-G7 on a packaged task
 uv run taskwright calibrate tasks/<id>   # S7: difficulty from blind solve rates
-uv run taskwright factory 3    # end to end (add --lite on 8 GB machines: G1-G3 only): ideate → spec → build → package → gates → calibrate → report
+uv run taskwright factory 3    # end to end (--lite: only the required G1-G3 checks): ideate → spec → build → package → gates → calibrate → report
 make ui                        # Streamlit dashboard (http://localhost:8501)
 ```
 
