@@ -76,6 +76,7 @@ BUILD_TESTS_RULES = """Also write `test_code`: one complete pytest module for th
 - Tests must pass with your implementation and fail on unmodified Click.
 - No network, no sleeps, no randomness, no warnings (warnings are errors), no printing.
 - 8 to 20 focused tests. Use pytest.mark.parametrize for input tables.
+- Never put a line break inside a quoted string: compare with result.output.strip() == '...'.
 """
 
 BUILD_USER = """# Specification (instruction.md)

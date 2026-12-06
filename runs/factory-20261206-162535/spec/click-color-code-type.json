@@ -1,0 +1,18 @@
+{
+  "background": "Implement a `ColorCodeType` class that extends `click.ParamType` to validate and convert color codes to hexadecimal strings. This class should support both color names and hexadecimal strings, and handle invalid inputs appropriately.",
+  "public_api": "class ColorCodeType(click.ParamType): __init__(self, allow_hex=True)\n    convert(self, value, param, ctx)\n    shell_complete(self, ctx)\n    get_metavar(self, ctx)\n    to_info_dict(self, ctx)",
+  "behaviour_rules": [
+    "A valid color code (e.g., '#FF0000') converts to a hexadecimal string ('#FF0000').",
+    "A color name (e.g., 'red') converts to a hexadecimal string ('#FF0000').",
+    "A hexadecimal string (e.g., '#00FF00') converts to a valid hexadecimal string ('#00FF00')."
+  ],
+  "examples": [
+    ">>> ColorCodeType().convert('#FF0000', None, None)\n'#FF0000'",
+    ">>> ColorCodeType().convert('red', None, None)\n'#FF0000'",
+    ">>> ColorCodeType().convert('#00FF00', None, None)\n'#00FF00'"
+  ],
+  "edge_cases_and_errors": [
+    ">>> ColorCodeType().convert('#FFFFFF00', None, None)\nTraceback (most recent call last):\n  File \"<stdin>\", line 1, in <module>\n  File \"click/core.py\", line 1704, in invoke\n    return ctx.invoke(self.callback, **ctx.params)\n  File \"click/core.py\", line 1063, in invoke\n    return self.make_context(self.info_name, args, **"
+  ],
+  "out_of_scope": "Handling color codes in a web application or GUI, or integrating with other libraries that handle color codes."
+}

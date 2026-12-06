@@ -252,7 +252,8 @@ def report(run_id: str) -> None:
 @app.command()
 def factory(n: int = typer.Argument(1, help="Maximum number of tasks to produce"),
             axis: list[str] = typer.Option(None, help="Only these axes"),
-            calibrate_k: int = typer.Option(2, help="Blind attempts for difficulty (0 = skip)")) -> None:
+            calibrate_k: int = typer.Option(2, help="Blind attempts for difficulty (0 = skip)"),
+            lite: bool = typer.Option(False, help="Small machines: only the brief's G1-G3 checks")) -> None:
     """End to end, as a LangGraph state machine (see taskwright/graph.py):
     learn -> invent -> specify -> build -> package -> prove -> calibrate -> record."""
     from .graph import run_factory
@@ -260,7 +261,8 @@ def factory(n: int = typer.Argument(1, help="Maximum number of tasks to produce"
 
     run_dir = _new_run("factory")
     produced = run_factory(run_dir, _client("factory", run_dir), want=n, axes=axis,
-                           calibrate_k=calibrate_k, log=lambda m: console.print(f"[cyan]{m}[/]"))
+                           calibrate_k=calibrate_k, log=lambda m: console.print(f"[cyan]{m}[/]"),
+                           lite=lite)
     (run_dir / "summary.json").write_text(json.dumps(produced, indent=2))
     for row in produced:
         if row.get("gates"):

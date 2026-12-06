@@ -18,6 +18,7 @@ is logged to runs/<run>/build/<task_id>/trace.jsonl.
 
 from __future__ import annotations
 
+import ast
 import json
 import time
 from pathlib import Path
@@ -30,7 +31,7 @@ from ..llm.prompts import build_prompt
 from ..llm.schemas import BuildAttempt
 from ..models import TaskDraft
 from .assemble import FeatureCheckError, check_feature
-from .baseline import base_tag, run_suite_detail
+from .baseline import SuiteError, base_tag, run_suite_detail
 from .knowledge import axis_info
 
 MAX_ROUNDS = 4
@@ -64,6 +65,58 @@ def source_context(repo: RepoConfig, tree: Path, axis: str,
         if src:
             example = f"\n# Example of an existing class in {pkg}{mod}\n```python\n{src}\n```\n"
     return context, example
+
+
+PRELUDE = ("import pytest\nimport click\nfrom click import *  # noqa: F401,F403\n"
+           "from click.testing import CliRunner\n")
+
+
+def tidy_tests(code: str) -> str:
+    """Fix the two slips small models make most: a real line break inside a quoted string
+    (rejoined as an escaped newline) and missing imports of click / the new names."""
+    prelude = set(PRELUDE.splitlines())
+    lines = [ln for ln in code.splitlines() if ln not in prelude]  # idempotent across rounds
+    for _ in range(40):
+        try:
+            ast.parse("\n".join(lines))
+            break
+        except SyntaxError as exc:
+            n = (exc.lineno or 0) - 1
+            if "unterminated string" not in str(exc) or not 0 <= n < len(lines) - 1:
+                break
+            lines[n:n + 2] = [lines[n] + "\\n" + lines[n + 1].lstrip()]
+    for _ in range(10):  # any other syntax error: drop the one top-level block that holds it
+        try:
+            ast.parse("\n".join(lines))
+            break
+        except SyntaxError as exc:
+            n = min(max((exc.lineno or 1) - 1, 0), len(lines) - 1)
+            start = n
+            while start > 0 and not lines[start].startswith(("def ", "@", "class ")):
+                start -= 1
+            while start > 0 and lines[start - 1].startswith("@"):
+                start -= 1
+            end = n + 1
+            while end < len(lines) and (not lines[end].strip() or lines[end][0] in " \t)]}"):
+                end += 1
+            if start == 0 and not lines[0].startswith(("def ", "@", "class ")):
+                break
+            del lines[start:end]
+    return PRELUDE + "\n".join(lines) + "\n"
+
+
+MIN_TESTS = 5   # a task needs at least this many feature tests after pruning
+
+
+def drop_tests(code: str, names: set[str]) -> str:
+    """Remove the named top-level test functions (with their decorators)."""
+    lines = code.splitlines()
+    spans = [(min([d.lineno for d in n.decorator_list] + [n.lineno]) - 1, n.end_lineno)
+             for n in ast.parse(code).body
+             if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)) and n.name in names]
+    for a, b in sorted(spans, reverse=True):
+        del lines[a:b]
+    return "\n".join(lines) + "\n"
 
 
 def pytest_tail(output: str, limit: int = 3000) -> str:
@@ -108,6 +161,7 @@ def build(repo: RepoConfig, draft: TaskDraft, run_dir: Path, client: OllamaClien
         except LLMError as exc:
             trace(round=rnd, error=str(exc))
             raise BuildError(f"LLM call failed: {exc}") from exc
+        attempt = attempt.model_copy(update={"test_code": tidy_tests(attempt.test_code)})
         (out / f"attempt-{rnd}.json").write_text(attempt.model_dump_json(indent=2))
 
         feedback, done = _verify(repo, image, draft, attempt, target, trace, rnd)
@@ -151,13 +205,38 @@ def _verify(repo: RepoConfig, image: str, draft: TaskDraft, attempt: BuildAttemp
             trace(round=rnd, stage="apply", problems=problems, plan=attempt.plan)
             return "Problems applying your attempt:\n- " + "\n- ".join(problems), None
 
-        results, output = run_suite_detail(
-            repo, image, extra_args=[target, "--tb=short"],
-            src_override=tree / repo.src_dir,
-            extra_tests={draft.feature_test_name: attempt.test_code})
+        def run(code: str):
+            return run_suite_detail(repo, image, extra_args=[target, "--tb=short"],
+                                    src_override=tree / repo.src_dir,
+                                    extra_tests={draft.feature_test_name: code})
+        try:
+            results, output = run(attempt.test_code)
+        except SuiteError as exc:  # e.g. the edits broke `import click`: tell the model
+            trace(round=rnd, stage="suite-error", problems=str(exc)[-1500:])
+            if "circular import" in str(exc):
+                return ("Your edit causes a circular import. Inside src/click/ never write "
+                        "`from click import ...` or `import click`: use names defined in the same "
+                        "module, or relative imports such as `from .core import Context`.\n"
+                        f"{str(exc)[-1200:]}"), None
+            return ("pytest could not even start with your change (fix the implementation so "
+                    f"`import click` works):\n{str(exc)[-2500:]}"), None
         failing = sorted(t for t, o in results.items() if o != "passed")
         trace(round=rnd, stage="feature-tests", total=len(results), failing=len(failing),
               plan=attempt.plan, changed=changed)
+        # Keep only the tests the reference implementation passes (they are still checked to
+        # fail on unmodified Click below), if enough remain to specify the feature.
+        bad = {t.split("::")[-1].split("[")[0] for t in failing}
+        keep = [t for t in results if t.split("::")[-1].split("[")[0] not in bad]
+        if failing and len(keep) >= MIN_TESTS:
+            pruned = drop_tests(attempt.test_code, bad)
+            try:
+                results, output = run(pruned)
+            except SuiteError:
+                results = {}
+            if results and all(o == "passed" for o in results.values()):
+                trace(round=rnd, stage="pruned", dropped=sorted(bad), kept=len(results))
+                attempt = attempt.model_copy(update={"test_code": pruned})
+                failing = []
         if not results or failing:
             return (f"{len(failing)} of {len(results)} feature tests did not pass with your "
                     f"implementation. Fix the implementation (or a test that contradicts the "

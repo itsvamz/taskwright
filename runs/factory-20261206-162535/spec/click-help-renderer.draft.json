@@ -1,0 +1,19 @@
+{
+  "task_id": "click-help-renderer",
+  "title": "Click Help Renderer: Support for Markdown Output.",
+  "keywords": [
+    "click",
+    "python",
+    "feature",
+    "help-rendering"
+  ],
+  "axis": "C-help-rendering",
+  "difficulty": "unmeasured",
+  "origin": "generated",
+  "instruction_md": "# Click Help Renderer: Support for Markdown Output\n\n## Background\n\nClick is a popular Python library for creating command-line interfaces. It provides a flexible and powerful framework for building command-line applications. The `HelpFormatter` class in Click is responsible for formatting the help pages, including the options and arguments of a command. The `format_help()` and `format_options()` methods of `HelpFormatter` are used to generate the help text.\n\n## Public API\n\nclass MarkdownHelpRenderer(click.HelpFormatter): __init__(self, help_option: str = '--help', pager: bool = True)\n\n## Required behaviour\n\n1. Usage: mycommand --help\noutputs the help in Markdown format.\n2. The MarkdownHelpRenderer can be used as a custom help renderer.\n3. If help_option is set to '--markdown-help', the help will be rendered as Markdown.\n\n## Examples\n\n- ```bash\nmycommand --help\n```\n- ```bash\nmycommand --markdown-help\n```\n\n## Edge cases and errors\n\n- If the help_option is set to '--help', the help will still be rendered in the default format.\n- If an invalid option is provided, it will raise a click.BadParameter exception.\n\n## Out of scope\n\nThe implementation of MarkdownHelpRenderer should not modify the default behavior of Click. It should only provide a new way to render help in Markdown format.\n",
+  "feature_patch": "",
+  "feature_test_name": "test_feature_help_renderer.py",
+  "feature_test_code": "",
+  "fail_to_pass": [],
+  "pass_to_pass": []
+}

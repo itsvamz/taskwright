@@ -1,0 +1,25 @@
+{
+  "slug": "help-renderer",
+  "title": "Click Help Renderer: Support for Markdown Output",
+  "axis": "C-help-rendering",
+  "motivation": "Allow users to output help in Markdown format, which can be more visually appealing and easier to read for those who prefer a more structured format.",
+  "public_api": "class MarkdownHelpRenderer(click.HelpFormatter): __init__(self, help_option: str = '--help', pager: bool = True)",
+  "behaviour_rules": [
+    "Usage: mycommand --help\noutputs the help in Markdown format.",
+    "The MarkdownHelpRenderer can be used as a custom help renderer.",
+    "If help_option is set to '--markdown-help', the help will be rendered as Markdown."
+  ],
+  "edge_cases": [
+    "If the help_option is set to '--help', the help will still be rendered in the default format.",
+    "If an invalid option is provided, it will raise a click.BadParameter exception."
+  ],
+  "files_likely_touched": [
+    "click/__init__.py",
+    "click/cli.py",
+    "click/formatter.py"
+  ],
+  "difficulty_guess": "medium",
+  "new_names": [
+    "MarkdownHelpRenderer"
+  ]
+}

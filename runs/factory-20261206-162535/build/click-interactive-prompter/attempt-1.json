@@ -1,0 +1,21 @@
+{
+  "plan": "Implement InteractivePrompter class with prompt_and_confirm method",
+  "edits": [
+    {
+      "path": "src/click/__init__.py",
+      "search": "",
+      "replace": "from .types import BOOL as BOOL\nfrom .types import Choice as Choice\nfrom .types import DateTime as DateTime\nfrom .types import File as File\nfrom .types import FLOAT as FLOAT\nfrom .types import FloatRange as FloatRange\nfrom .types import INT as INT\nfrom .types import IntRange as IntRange\nfrom .types import ParamType as ParamType\nfrom .types import Path as Path\nfrom .types import STRING as STRING\nfrom .types import Tuple as Tuple\nfrom .types import UNPROCESSED as UNPROCESSED\nfrom .types import UUID as UUID\n\nfrom .termui import confirm as confirm\n"
+    },
+    {
+      "path": "src/click/__init__.py",
+      "search": "",
+      "replace": "class InteractivePrompter(abc.ABC):\n    def prompt_and_confirm(self, question: str, default: Any = None, confirm_message: str = 'Confirm? ', confirm_default: bool = False) -> Any:\n        pass\n"
+    },
+    {
+      "path": "src/click/__init__.py",
+      "search": "",
+      "replace": "from .types import BOOL as BOOL\nfrom .types import Choice as Choice\nfrom .types import DateTime as DateTime\nfrom .types import File as File\nfrom .types import FLOAT as FLOAT\nfrom .types import FloatRange as FloatRange\nfrom .types import INT as INT\nfrom .types import IntRange as IntRange\nfrom .types import ParamType as ParamType\nfrom .types import Path as Path\nfrom .types import STRING as STRING\nfrom .types import Tuple as Tuple\nfrom .types import UNPROCESSED as UNPROCESSED\nfrom .types import UUID as UUID\n\nfrom .termui import confirm as confirm\nfrom .termui import prompt as prompt\n\nfrom .exceptions import Abort as Abort\nfrom .exceptions import BadArgumentUsage as BadArgumentUsage\nfrom .exceptions import BadOptionUsage as BadOptionUsage\nfrom .exceptions import BadParameter as BadParameter\nfrom .exceptions import ClickException as ClickException\nfrom .exceptions import FileError as FileError\nfrom .exceptions import MissingParameter as MissingParameter\nfrom .exceptions import NoSuchCommand as NoSuchCommand\nfrom .exceptions import NoSuchOption as NoSuchOption\nfrom .exceptions import UsageError as UsageError\n\nfrom .termui import InteractivePrompter as InteractivePrompter\n"
+    }
+  ],
+  "test_code": "import pytest\nimport click\nfrom click import *  # noqa: F401,F403\nfrom click.testing import CliRunner\nfrom click.termui import InteractivePrompter\n\n\n"
+}

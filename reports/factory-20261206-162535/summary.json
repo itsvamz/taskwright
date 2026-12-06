@@ -1,0 +1,38 @@
+{
+  "usage": {
+    "calls": 28,
+    "errors": 0,
+    "input_tokens": 55979,
+    "output_tokens": 15208,
+    "seconds": 1877,
+    "models": [
+      "qwen2.5-coder:3b"
+    ]
+  },
+  "tasks": [
+    {
+      "task_id": "click-color-code-type",
+      "axis": "A-param-type",
+      "difficulty": "unmeasured",
+      "gates": {},
+      "accepted": false,
+      "stopped": "build: pytest wrote no report (exit 4):\nImportError while loading conftest '/app/tests/conftest.py'.\ntests/conftest.py:3: in <module>\n    from click.testing import CliRunner\nsrc/click/__init__.py:10: in <module>\n    from .core import Argument as Argument\nsrc/click/core.py:23: in <module>\n    from . "
+    },
+    {
+      "task_id": "click-help-renderer",
+      "axis": "C-help-rendering",
+      "difficulty": "unmeasured",
+      "gates": {},
+      "accepted": false,
+      "stopped": "build: build agent did not converge in 4 rounds for click-help-renderer; see runs/factory-20261206-162535/build/click-help-renderer/trace.jsonl"
+    },
+    {
+      "task_id": "click-interactive-prompter",
+      "axis": "E-interactive-io",
+      "difficulty": "unmeasured",
+      "gates": {},
+      "accepted": false,
+      "stopped": "build: build agent did not converge in 4 rounds for click-interactive-prompter; see runs/factory-20261206-162535/build/click-interactive-prompter/trace.jsonl"
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-05 20:17",
+ "generated": "2026-12-06 17:34",
  "meta": {
   "repo": "pallets/click",
   "tag": "8.5.1",
@@ -264,6 +264,156 @@
  ],
  "ideas": [
   {
+   "slug": "range-type",
+   "run": "factory-20261206-162535",
+   "axis": "A-param-type",
+   "title": "Range parameter type for integers and floats",
+   "motivation": "Adds a new parameter type that restricts a value to a range of integers or floats.",
+   "api": "class RangeType(click.ParamType): __init__(self, min_value: int | float = None, max_value: int | float = None, inclusive: bool = True)",
+   "rules": [
+    "RangeType(min_value=0, max_value=100) converts '50' to 50",
+    "RangeType(min_value=-100, max_value=0) converts '-50' to -50",
+    "RangeType(min_value=10, max_value=100) fails with '0' as it is less than min_value",
+    "RangeType(min_value=None, max_value=100) converts '100' to 100"
+   ],
+   "accepted": false,
+   "reason": "the slug must name the capability (e.g. 'duration-type', not 'param-type')"
+  },
+  {
+   "slug": "cross-parameter-validation-rule",
+   "run": "factory-20261206-162535",
+   "axis": "B-cross-parameter-rule",
+   "title": "Add a cross-parameter validation rule to click.Command",
+   "motivation": "Allow for additional validation logic that involves multiple parameters together.",
+   "api": "class CrossParameterRule(BaseRule):\n    def validate(self, ctx, param, value, other_param_value):\n        # Custom validation logic involving two parameters\n        pass",
+   "rules": [
+    "When calling a command with parameters 'x' and 'y', and the rule 'x > y' is applied, 'x' and 'y' are compared and an error is raised if x is not greater than y.",
+    "When the 'x' and 'y' parameters are provided, and 'x' is 5 and 'y' is 3, the command should fail with a BadParameter error.",
+    "If 'x' is 3 and 'y' is 5, the command should succeed without raising an error."
+   ],
+   "accepted": false,
+   "reason": "the slug must name the capability (e.g. 'duration-type', not 'param-type')"
+  },
+  {
+   "slug": "b-cross-argument-validation",
+   "run": "factory-20261206-162535",
+   "axis": "B-cross-parameter-rule",
+   "title": "Cross-Argument Validation Rule",
+   "motivation": "Ensure that certain combinations of arguments are valid.",
+   "api": "class CrossArgumentValidator(BaseValidator): validate(self, param, value, ctx)",
+   "rules": [
+    "If 'username' is provided, 'password' must also be provided",
+    "If 'email' is provided, 'phone_number' cannot be provided",
+    "If 'address' is provided, 'zip_code' must be provided"
+   ],
+   "accepted": false,
+   "reason": "the slug must name the capability (e.g. 'duration-type', not 'param-type')"
+  },
+  {
+   "slug": "cross-parameter-validation",
+   "run": "factory-20261206-162535",
+   "axis": "B-cross-parameter-rule",
+   "title": "Cross-Parameter Validation Rule",
+   "motivation": "Allow users to enforce validation rules that depend on multiple parameters.",
+   "api": "class CrossParamRule(click.ParamType):\n    def __init__(self, func):\n        self.func = func\n\n    def convert(self, value, param, ctx):\n        result = self.func(value, param, ctx)\n        if result is not None:\n            return result\n        raise click.BadParameter('Cross-parameter validation failed.')",
+   "rules": [
+    "passing 'a' and '10' as separate arguments results in 'a' being converted to 'a' and '10' to '10'",
+    "passing 'a' and '10' as separate arguments fails with the message: Cross-parameter validation failed."
+   ],
+   "accepted": false,
+   "reason": "too vague: give at least 3 concrete behaviour rules; give at least 2 edge cases"
+  },
+  {
+   "slug": "configurable-defaults",
+   "run": "factory-20261206-162535",
+   "axis": "D-defaults-and-config",
+   "title": "Introduce `default_from_env` to configure default values from environment variables",
+   "motivation": "Allow users to specify environment variables as defaults for command-line options.",
+   "api": "class Option(Option): default_from_env: Optional[str] = None",
+   "rules": [
+    "If `default_from_env` is specified, the option's default value is fetched from the environment variable with that name.",
+    "If the environment variable is not set, the option uses its default value as specified in `default`.",
+    "An environment variable's name is converted to lowercase before checking for its value."
+   ],
+   "accepted": false,
+   "reason": "adds no new public name (names in the API text already exist in click: Option); propose a feature that adds a new class, function or keyword argument"
+  },
+  {
+   "slug": "config-context-defaults",
+   "run": "factory-20261206-162535",
+   "axis": "D-defaults-and-config",
+   "title": "Allow configuration of defaults and environment variables in Click contexts",
+   "motivation": "Provide a flexible way to set default values and environment variables for Click commands and options.",
+   "api": "class ContextDefaultConfig(click.Context):\n    def __init__(self, default_map=None, auto_envvar_prefix=None, *args, **kwargs):\n        super().__init__(*args, **kwargs)\n        self.default_map = default_map or {}\n        self.auto_envvar_prefix = auto_envvar_prefix or ''\n\n    def get_default(self, param):\n        default = self.default_map.get(param.name, None)\n        if default is not None:\n            return default\n\n        if param.default is not None:\n            return param.default\n\n        env_var_name = f'{self.auto_envvar_prefix}_{param.name.upper()}'.replace('-', '_')\n        if env_var_name in os.environ:\n            try:\n                return param.type(param.type.__fromstring__(os.environ[env_var_name]))\n            except (ValueError, TypeError):\n                self.fail(f'Invalid value for {param.name}: {os.environ[env_var_name]}')\n\n        raise click.MissingParameter(param.name, param.param_type)\n\n    def get_value(self, param, value):\n        default = self.get_default(param)\n        if value is not UNPROCESSED:\n            if value is None and param.default is not UNPROCESSED:\n                return default\n\n            return value\n\n        return default\n\n    def resolve_default(self, param, value):\n        default = self.get_default(param)\n        if value is UNPROCESSED:\n            return default\n\n        return value",
+   "rules": [
+    "When a parameter is not provided by the user, it checks the context's default_map first, then the auto_envvar_prefix environment variable.",
+    "If a value is provided by the user, it uses that value.",
+    "If a value is UNPROCESSED, it uses the resolved default value."
+   ],
+   "accepted": false,
+   "reason": "click already has AbstractContextManager, Context, contextmanager, pop_context in core.py (concept 'context'); pick a capability Click lacks"
+  },
+  {
+   "slug": "completion-info",
+   "run": "factory-20261206-162535",
+   "axis": "F-completion-introspection",
+   "title": "Introspection and Completion for Command-Line Arguments",
+   "motivation": "Enables more detailed information and completion for command-line arguments in Click applications, facilitating better user experience and usage.",
+   "api": "class IntrospectionInfo:\n    def __init__(self, help: str, options: Dict[str, str], arguments: Dict[str, str])\n\n    def get_help(self) -> str:\n\n    def get_options(self) -> Dict[str, str]:\n\n    def get_arguments(self) -> Dict[str, str]:\n",
+   "rules": [
+    "The `get_help` method returns a detailed help string for the command.",
+    "The `get_options` method returns a dictionary of options with their descriptions.",
+    "The `get_arguments` method returns a dictionary of arguments with their descriptions."
+   ],
+   "accepted": false,
+   "reason": "the slug must name the capability (e.g. 'duration-type', not 'param-type')"
+  },
+  {
+   "slug": "command-line-json",
+   "run": "factory-20261206-162535",
+   "axis": "F-completion-introspection",
+   "title": "Expose machine-readable structure of Click commands as JSON",
+   "motivation": "Enable developers to programmatically introspect and generate Click commands from JSON configurations.",
+   "api": "class JSONCommand(click.Command):\n    def to_info_dict(self) -> dict:\n        pass\n\nclass JSONGroup(click.Group):\n    def to_info_dict(self) -> dict:\n        pass",
+   "rules": [
+    "JSONCommand() returns a dictionary with the command's name, options, and arguments",
+    "JSONGroup() returns a dictionary with the group's name, commands, and options",
+    "JSONCommand() includes the command's usage and help message as well"
+   ],
+   "accepted": false,
+   "reason": "too vague: public_api must give real signatures with parameters"
+  },
+  {
+   "slug": "shell-completion-introspection",
+   "run": "factory-20261206-162535",
+   "axis": "F-completion-introspection",
+   "title": "Enhance Click's Shell Completion and Introspection",
+   "motivation": "Provide machine-readable structure for shell completion and introspection capabilities.",
+   "api": "class ShellCompletionHandler(ParamType): to_info_dict(self, ctx: Context, param: Parameter, value: Any) -> Dict[str, Any]",
+   "rules": [
+    "'--help' with the '--completer' option outputs a JSON object describing available commands, options, and their types.",
+    "'--completer' with an invalid command or option returns an error indicating the command or option is not recognized.",
+    "'--completer' with a valid command or option provides a list of possible completions based on the command or option type."
+   ],
+   "accepted": false,
+   "reason": "the slug must name the capability (e.g. 'duration-type', not 'param-type')"
+  },
+  {
+   "slug": "click-completion-introspection",
+   "run": "factory-20261206-162535",
+   "axis": "F-completion-introspection",
+   "title": "Expose machine-readable structure for shell completion and introspection",
+   "motivation": "Provide a way to expose machine-readable structure for shell completion and introspection, allowing for better automation and integration with other tools.",
+   "api": "class CompletionInfo(CompletionBase): to_info_dict(self) -> dict",
+   "rules": [
+    "'my_command --help' outputs a dictionary with keys 'name', 'description', 'options', 'arguments'",
+    "'my_command --help options' outputs a dictionary with keys 'name', 'description', 'options'",
+    "'my_command --help arguments' outputs a dictionary with keys 'name', 'description', 'arguments'"
+   ],
+   "accepted": false,
+   "reason": "the slug must name the capability (e.g. 'duration-type', not 'param-type')"
+  },
+  {
    "slug": "EnumParamType",
    "run": "ideate-20261205-153422",
    "axis": "A-param-type",
@@ -309,22 +459,6 @@
    ],
    "accepted": true,
    "reason": "novel"
-  },
-  {
-   "slug": "range-type",
-   "run": "ideate-20261205-164026",
-   "axis": "A-param-type",
-   "title": "Range parameter type for integers and floats",
-   "motivation": "Adds a new parameter type that restricts a value to a range of integers or floats.",
-   "api": "class RangeType(click.ParamType): __init__(self, min_value: int | float = None, max_value: int | float = None, inclusive: bool = True)",
-   "rules": [
-    "RangeType(min_value=0, max_value=100) converts '50' to 50",
-    "RangeType(min_value=-100, max_value=0) converts '-50' to -50",
-    "RangeType(min_value=10, max_value=100) fails with '0' as it is less than min_value",
-    "RangeType(min_value=None, max_value=100) converts '100' to 100"
-   ],
-   "accepted": false,
-   "reason": "duplicates an existing task (names: inclusive)"
   },
   {
    "slug": "float-ranges",
@@ -390,21 +524,6 @@
    "reason": "click may already support 'date' (types.py says: \"\"\"\"The DateTime type converts date strings into `datetime` objects.\"); pick a capability Click lacks"
   },
   {
-   "slug": "cross-parameter-validation-rule",
-   "run": "ideate-20261205-164309",
-   "axis": "B-cross-parameter-rule",
-   "title": "Add a cross-parameter validation rule to click.Command",
-   "motivation": "Allow for additional validation logic that involves multiple parameters together.",
-   "api": "class CrossParameterRule(BaseRule):\n    def validate(self, ctx, param, value, other_param_value):\n        # Custom validation logic involving two parameters\n        pass",
-   "rules": [
-    "When calling a command with parameters 'x' and 'y', and the rule 'x > y' is applied, 'x' and 'y' are compared and an error is raised if x is not greater than y.",
-    "When the 'x' and 'y' parameters are provided, and 'x' is 5 and 'y' is 3, the command should fail with a BadParameter error.",
-    "If 'x' is 3 and 'y' is 5, the command should succeed without raising an error."
-   ],
-   "accepted": false,
-   "reason": "touches files outside src/click/: ['tests/test_command.py']"
-  },
-  {
    "slug": "cross-parameter-rule",
    "run": "ideate-20261205-164309",
    "axis": "B-cross-parameter-rule",
@@ -467,36 +586,6 @@
    "reason": "touches files outside src/click/: ['tests/test_help.py']"
   },
   {
-   "slug": "configurable-defaults",
-   "run": "ideate-20261205-164309",
-   "axis": "D-defaults-and-config",
-   "title": "Introduce `default_from_env` to configure default values from environment variables",
-   "motivation": "Allow users to specify environment variables as defaults for command-line options.",
-   "api": "class Option(Option): default_from_env: Optional[str] = None",
-   "rules": [
-    "If `default_from_env` is specified, the option's default value is fetched from the environment variable with that name.",
-    "If the environment variable is not set, the option uses its default value as specified in `default`.",
-    "An environment variable's name is converted to lowercase before checking for its value."
-   ],
-   "accepted": false,
-   "reason": "adds no new public name (names in the API text already exist in click: Option); propose a feature that adds a new class, function or keyword argument"
-  },
-  {
-   "slug": "config-context-defaults",
-   "run": "ideate-20261205-164309",
-   "axis": "D-defaults-and-config",
-   "title": "Allow configuration of defaults and environment variables in Click contexts",
-   "motivation": "Provide a flexible way to set default values and environment variables for Click commands and options.",
-   "api": "class ContextDefaultConfig(click.Context):\n    def __init__(self, default_map=None, auto_envvar_prefix=None, *args, **kwargs):\n        super().__init__(*args, **kwargs)\n        self.default_map = default_map or {}\n        self.auto_envvar_prefix = auto_envvar_prefix or ''\n\n    def get_default(self, param):\n        default = self.default_map.get(param.name, None)\n        if default is not None:\n            return default\n\n        if param.default is not None:\n            return param.default\n\n        env_var_name = f'{self.auto_envvar_prefix}_{param.name.upper()}'.replace('-', '_')\n        if env_var_name in os.environ:\n            try:\n                return param.type(param.type.__fromstring__(os.environ[env_var_name]))\n            except (ValueError, TypeError):\n                self.fail(f'Invalid value for {param.name}: {os.environ[env_var_name]}')\n\n        raise click.MissingParameter(param.name, param.param_type)\n\n    def get_value(self, param, value):\n        default = self.get_default(param)\n        if value is not UNPROCESSED:\n            if value is None and param.default is not UNPROCESSED:\n                return default\n\n            return value\n\n        return default\n\n    def resolve_default(self, param, value):\n        default = self.get_default(param)\n        if value is UNPROCESSED:\n            return default\n\n        return value",
-   "rules": [
-    "When a parameter is not provided by the user, it checks the context's default_map first, then the auto_envvar_prefix environment variable.",
-    "If a value is provided by the user, it uses that value.",
-    "If a value is UNPROCESSED, it uses the resolved default value."
-   ],
-   "accepted": false,
-   "reason": "click may already support 'config' (core.py says: \"and metavar, like ``-v, --verbose`` or ``-c, --config TEXT``.\"); pick a capability Click lacks"
-  },
-  {
    "slug": "config-defaults-envvar",
    "run": "ideate-20261205-164309",
    "axis": "D-defaults-and-config",
@@ -527,21 +616,6 @@
    ],
    "accepted": false,
    "reason": "touches files outside src/click/: ['tests/test_prompter.py']"
-  },
-  {
-   "slug": "completion-info",
-   "run": "ideate-20261205-164309",
-   "axis": "F-completion-introspection",
-   "title": "Introspection and Completion for Command-Line Arguments",
-   "motivation": "Enables more detailed information and completion for command-line arguments in Click applications, facilitating better user experience and usage.",
-   "api": "class IntrospectionInfo:\n    def __init__(self, help: str, options: Dict[str, str], arguments: Dict[str, str])\n\n    def get_help(self) -> str:\n\n    def get_options(self) -> Dict[str, str]:\n\n    def get_arguments(self) -> Dict[str, str]:\n",
-   "rules": [
-    "The `get_help` method returns a detailed help string for the command.",
-    "The `get_options` method returns a dictionary of options with their descriptions.",
-    "The `get_arguments` method returns a dictionary of arguments with their descriptions."
-   ],
-   "accepted": false,
-   "reason": "click may already support 'completion' (shell_completion.py says: \"\"\"\"Perform shell completion for the given CLI program.\"); pick a capability Click lacks"
   },
   {
    "slug": "completion-parameters",
@@ -587,80 +661,6 @@
    ],
    "accepted": false,
    "reason": "click may already support 'completion' (shell_completion.py says: \"\"\"\"Perform shell completion for the given CLI program.\"); pick a capability Click lacks"
-  },
-  {
-   "slug": "b-cross-argument-validation",
-   "run": "ideate-20261205-170804",
-   "axis": "B-cross-parameter-rule",
-   "title": "Cross-Argument Validation Rule",
-   "motivation": "Ensure that certain combinations of arguments are valid.",
-   "api": "class CrossArgumentValidator(BaseValidator): validate(self, param, value, ctx)",
-   "rules": [
-    "If 'username' is provided, 'password' must also be provided",
-    "If 'email' is provided, 'phone_number' cannot be provided",
-    "If 'address' is provided, 'zip_code' must be provided"
-   ],
-   "accepted": false,
-   "reason": "the slug must name the capability (e.g. 'duration-type', not 'param-type')"
-  },
-  {
-   "slug": "cross-parameter-validation",
-   "run": "ideate-20261205-170804",
-   "axis": "B-cross-parameter-rule",
-   "title": "Cross-Parameter Validation Rule",
-   "motivation": "Allow users to enforce validation rules that depend on multiple parameters.",
-   "api": "class CrossParamRule(click.ParamType):\n    def __init__(self, func):\n        self.func = func\n\n    def convert(self, value, param, ctx):\n        result = self.func(value, param, ctx)\n        if result is not None:\n            return result\n        raise click.BadParameter('Cross-parameter validation failed.')",
-   "rules": [
-    "passing 'a' and '10' as separate arguments results in 'a' being converted to 'a' and '10' to '10'",
-    "passing 'a' and '10' as separate arguments fails with the message: Cross-parameter validation failed."
-   ],
-   "accepted": false,
-   "reason": "too vague: give at least 3 concrete behaviour rules; give at least 2 edge cases"
-  },
-  {
-   "slug": "command-line-json",
-   "run": "ideate-20261205-170804",
-   "axis": "F-completion-introspection",
-   "title": "Expose machine-readable structure of Click commands as JSON",
-   "motivation": "Enable developers to programmatically introspect and generate Click commands from JSON configurations.",
-   "api": "class JSONCommand(click.Command):\n    def to_info_dict(self) -> dict:\n        pass\n\nclass JSONGroup(click.Group):\n    def to_info_dict(self) -> dict:\n        pass",
-   "rules": [
-    "JSONCommand() returns a dictionary with the command's name, options, and arguments",
-    "JSONGroup() returns a dictionary with the group's name, commands, and options",
-    "JSONCommand() includes the command's usage and help message as well"
-   ],
-   "accepted": false,
-   "reason": "too vague: public_api must give real signatures with parameters"
-  },
-  {
-   "slug": "shell-completion-introspection",
-   "run": "ideate-20261205-170804",
-   "axis": "F-completion-introspection",
-   "title": "Enhance Click's Shell Completion and Introspection",
-   "motivation": "Provide machine-readable structure for shell completion and introspection capabilities.",
-   "api": "class ShellCompletionHandler(ParamType): to_info_dict(self, ctx: Context, param: Parameter, value: Any) -> Dict[str, Any]",
-   "rules": [
-    "'--help' with the '--completer' option outputs a JSON object describing available commands, options, and their types.",
-    "'--completer' with an invalid command or option returns an error indicating the command or option is not recognized.",
-    "'--completer' with a valid command or option provides a list of possible completions based on the command or option type."
-   ],
-   "accepted": false,
-   "reason": "the slug must name the capability (e.g. 'duration-type', not 'param-type')"
-  },
-  {
-   "slug": "click-completion-introspection",
-   "run": "ideate-20261205-170804",
-   "axis": "F-completion-introspection",
-   "title": "Expose machine-readable structure for shell completion and introspection",
-   "motivation": "Provide a way to expose machine-readable structure for shell completion and introspection, allowing for better automation and integration with other tools.",
-   "api": "class CompletionInfo(CompletionBase): to_info_dict(self) -> dict",
-   "rules": [
-    "'my_command --help' outputs a dictionary with keys 'name', 'description', 'options', 'arguments'",
-    "'my_command --help options' outputs a dictionary with keys 'name', 'description', 'options'",
-    "'my_command --help arguments' outputs a dictionary with keys 'name', 'description', 'arguments'"
-   ],
-   "accepted": false,
-   "reason": "the slug must name the capability (e.g. 'duration-type', not 'param-type')"
   },
   {
    "slug": "color-code-type",
@@ -711,6 +711,11 @@
  ],
  "runs": [
   {
+   "run": "factory-20261206-162535",
+   "proposed": 16,
+   "accepted": 3
+  },
+  {
    "run": "ideate-20261205-153422",
    "proposed": 1,
    "accepted": 1
@@ -750,10 +755,10 @@
   "stages": [
    {
     "stage": "ideate",
-    "calls": 65,
-    "in": 65418,
-    "out": 24650,
-    "sec": 3080
+    "calls": 81,
+    "in": 80687,
+    "out": 29459,
+    "sec": 3732
    },
    {
     "stage": "wrong-impl",
@@ -761,6 +766,13 @@
     "in": 82339,
     "out": 3449,
     "sec": 540
+   },
+   {
+    "stage": "build",
+    "calls": 25,
+    "in": 121843,
+    "out": 27171,
+    "sec": 3111
    },
    {
     "stage": "quality",
@@ -777,18 +789,11 @@
     "sec": 635
    },
    {
-    "stage": "build",
-    "calls": 4,
-    "in": 25210,
-    "out": 4845,
-    "sec": 748
-   },
-   {
     "stage": "spec",
-    "calls": 3,
-    "in": 5301,
-    "out": 6574,
-    "sec": 440
+    "calls": 6,
+    "in": 7393,
+    "out": 7531,
+    "sec": 562
    },
    {
     "stage": "judge",
@@ -799,13 +804,13 @@
    }
   ],
   "total": {
-   "calls": 136,
-   "in": 275101,
-   "out": 45224,
-   "sec": 5996
+   "calls": 176,
+   "in": 389095,
+   "out": 73316,
+   "sec": 9133
   },
   "models": {
-   "qwen2.5-coder:3b": 130,
+   "qwen2.5-coder:3b": 170,
    "qwen2.5-coder:7b": 4,
    "qwen3-vl:2b-instruct": 2
   }

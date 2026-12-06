@@ -1,0 +1,19 @@
+{
+  "task_id": "click-interactive-prompter",
+  "title": "An interactive prompter with a confirm option.",
+  "keywords": [
+    "click",
+    "python",
+    "feature",
+    "interactive-io"
+  ],
+  "axis": "E-interactive-io",
+  "difficulty": "unmeasured",
+  "origin": "generated",
+  "instruction_md": "# An interactive prompter with a confirm option\n\n## Background\n\nThe InteractivePrompter class should be implemented to handle user input and confirmations in a Click application. It should convert common input responses to boolean values and handle edge cases such as invalid input and default values.\n\n## Public API\n\nclass InteractivePrompter(abc.ABC): prompt_and_confirm(question: str, default: Any = None, confirm_message: str = 'Confirm? ', confirm_default: bool = False) -> Any\n\n## Required behaviour\n\n1. 'Yes' converts to True\n2. 'No' converts to False\n3. 'Y' converts to True\n4. 'N' converts to False\n5. Blank input defaults to False if confirm_default is True, otherwise it fails\n\n## Examples\n\n- >>> prompter = InteractivePrompter()\n\n## Edge cases and errors\n\n- >>> prompter.prompt_and_confirm('Is this correct?', confirm_default=True)\n\n## Out of scope\n\nThe implementation should not rely on external libraries or system calls, and should only use Click's built-in functions and features.\n",
+  "feature_patch": "",
+  "feature_test_name": "test_feature_interactive_prompter.py",
+  "feature_test_code": "",
+  "fail_to_pass": [],
+  "pass_to_pass": []
+}

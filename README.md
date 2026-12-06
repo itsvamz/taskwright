@@ -50,7 +50,7 @@ uv run taskwright spec <slug>  # S3: write instruction.md for an accepted idea
 uv run taskwright build <slug> # S4+S5: implement + test until check_feature passes, then package
 uv run taskwright gates tasks/<id>       # G1-G7 on a packaged task
 uv run taskwright calibrate tasks/<id>   # S7: difficulty from blind solve rates
-uv run taskwright factory 3    # end to end: ideate → spec → build → package → gates → calibrate → report
+uv run taskwright factory 3    # end to end (add --lite on 8 GB machines: G1-G3 only): ideate → spec → build → package → gates → calibrate → report
 make ui                        # Streamlit dashboard (http://localhost:8501)
 ```
 

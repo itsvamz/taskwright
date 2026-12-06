@@ -45,7 +45,7 @@ NODE_INFO = {
 }
 
 
-def build_graph(client: Any = None, log: Callable[[str], None] = print):
+def build_graph(client: Any = None, log: Callable[[str], None] = print, lite: bool = False):
     """Compile the factory graph. Stage modules are imported lazily so drawing is cheap."""
 
     def learn(s: FactoryState) -> dict:
@@ -101,8 +101,9 @@ def build_graph(client: Any = None, log: Callable[[str], None] = print):
 
     def prove(s: FactoryState) -> dict:
         from .config import CLICK
-        from .pipeline import run_gates
+        from .pipeline import BASIC, run_gates
         gates = run_gates(CLICK, s["task_dir"], s["draft"], s["run_dir"], client,
+                          only=set(BASIC) if lite else None,
                           on_gate=lambda g: log(f"prove: {g}"))
         return {"gates": gates}
 
@@ -185,9 +186,12 @@ def graph_dot() -> str:
 
 
 def run_factory(run_dir: Path, client: Any, want: int = 1, axes: list[str] | None = None,
-                calibrate_k: int = 2, log: Callable[[str], None] = print) -> list[dict]:
-    graph = build_graph(client, log)
+                calibrate_k: int = 2, log: Callable[[str], None] = print,
+                lite: bool = False) -> list[dict]:
+    """lite: only the brief's required checks (G1 lint, G2 nop, G3 oracle), no calibration;
+    for small machines. G4-G7 can be run later with `taskwright gates`."""
+    graph = build_graph(client, log, lite)
     final = graph.invoke({"run_dir": run_dir, "axes": axes, "want": want,
-                          "calibrate_k": calibrate_k, "produced": []},
+                          "calibrate_k": 0 if lite else calibrate_k, "produced": []},
                          {"recursion_limit": 200})
     return final.get("produced", [])

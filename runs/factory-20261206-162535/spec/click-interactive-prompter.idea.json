@@ -1,0 +1,35 @@
+{
+  "slug": "interactive-prompter",
+  "title": "An interactive prompter with a confirm option",
+  "axis": "E-interactive-io",
+  "motivation": "Add a prompter that allows users to input and confirm their responses",
+  "public_api": "class InteractivePrompter(abc.ABC): prompt_and_confirm(question: str, default: Any = None, confirm_message: str = 'Confirm? ', confirm_default: bool = False) -> Any",
+  "behaviour_rules": [
+    "'Yes' converts to True",
+    "'No' converts to False",
+    "'Y' converts to True",
+    "'N' converts to False",
+    "Blank input defaults to False if confirm_default is True, otherwise it fails"
+  ],
+  "edge_cases": [
+    "'y' fails with the message: Please answer 'Yes' or 'No'",
+    "'Y' fails with the message: Please answer 'Yes' or 'No'",
+    "'n' fails with the message: Please answer 'Yes' or 'No'",
+    "'N' fails with the message: Please answer 'Yes' or 'No'",
+    "'1' fails with the message: Please answer 'Yes' or 'No'",
+    "'0' fails with the message: Please answer 'Yes' or 'No'",
+    "'Yes ' fails with the message: Please answer 'Yes' or 'No'",
+    "'No ' fails with the message: Please answer 'Yes' or 'No'"
+  ],
+  "files_likely_touched": [
+    "click/__init__.py",
+    "click/prompter.py"
+  ],
+  "difficulty_guess": "medium",
+  "new_names": [
+    "InteractivePrompter",
+    "prompt_and_confirm",
+    "confirm_message",
+    "confirm_default"
+  ]
+}

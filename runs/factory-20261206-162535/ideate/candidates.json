@@ -1,0 +1,503 @@
+[
+  {
+    "axis": "A-param-type",
+    "attempt": 0,
+    "accepted": false,
+    "reason": "the slug must name the capability (e.g. 'duration-type', not 'param-type')",
+    "new_names": [
+      "RangeType",
+      "min_value",
+      "max_value",
+      "inclusive"
+    ],
+    "idea": {
+      "slug": "range-type",
+      "title": "Range parameter type for integers and floats",
+      "motivation": "Adds a new parameter type that restricts a value to a range of integers or floats.",
+      "public_api": "class RangeType(click.ParamType): __init__(self, min_value: int | float = None, max_value: int | float = None, inclusive: bool = True)",
+      "behaviour_rules": [
+        "RangeType(min_value=0, max_value=100) converts '50' to 50",
+        "RangeType(min_value=-100, max_value=0) converts '-50' to -50",
+        "RangeType(min_value=10, max_value=100) fails with '0' as it is less than min_value",
+        "RangeType(min_value=None, max_value=100) converts '100' to 100",
+        "RangeType(min_value=10, max_value=None) converts '200' to 200"
+      ],
+      "edge_cases": [
+        "RangeType(min_value=10, max_value=100) fails with '-10' as it is less than min_value",
+        "RangeType(min_value=None, max_value=100) fails with '200' as it is greater than max_value"
+      ],
+      "files_likely_touched": [
+        "click/__init__.py",
+        "click/core.py",
+        "tests/test_param_types.py"
+      ],
+      "difficulty_guess": ".5"
+    }
+  },
+  {
+    "axis": "A-param-type",
+    "attempt": 1,
+    "accepted": true,
+    "reason": "novel",
+    "new_names": [
+      "ColorCodeType",
+      "allow_hex"
+    ],
+    "idea": {
+      "slug": "color-code-type",
+      "title": "ColorCodeType: Validates and converts color codes to hexadecimal strings",
+      "motivation": "Support for color codes in command line interfaces is useful for visualizing data.",
+      "public_api": "class ColorCodeType(click.ParamType): __init__(self, allow_hex = True)\n    convert(self, value, param, ctx)\n    shell_complete(self, ctx)\n    get_metavar(self, ctx)\n    to_info_dict(self, ctx)",
+      "behaviour_rules": [
+        "A valid color code (e.g., '#FF0000') converts to a hexadecimal string ('#FF0000').",
+        "A color name (e.g., 'red') converts to a hexadecimal string ('#FF0000').",
+        "A hexadecimal string (e.g., '#00FF00') converts to a valid hexadecimal string ('#00FF00')."
+      ],
+      "edge_cases": [
+        "A non-existent color code (e.g., '#FFFFFF00') fails with the message: Invalid color code",
+        "An invalid hexadecimal string (e.g., 'FF000') fails with the message: Invalid color code"
+      ],
+      "files_likely_touched": [
+        "click/__init__.py",
+        "click/__main__.py"
+      ],
+      "difficulty_guess": "medium"
+    }
+  },
+  {
+    "axis": "B-cross-parameter-rule",
+    "attempt": 0,
+    "accepted": false,
+    "reason": "the slug must name the capability (e.g. 'duration-type', not 'param-type')",
+    "new_names": [
+      "CrossParameterRule"
+    ],
+    "idea": {
+      "slug": "cross-parameter-validation-rule",
+      "title": "Add a cross-parameter validation rule to click.Command",
+      "motivation": "Allow for additional validation logic that involves multiple parameters together.",
+      "public_api": "class CrossParameterRule(BaseRule):\n    def validate(self, ctx, param, value, other_param_value):\n        # Custom validation logic involving two parameters\n        pass",
+      "behaviour_rules": [
+        "When calling a command with parameters 'x' and 'y', and the rule 'x > y' is applied, 'x' and 'y' are compared and an error is raised if x is not greater than y.",
+        "When the 'x' and 'y' parameters are provided, and 'x' is 5 and 'y' is 3, the command should fail with a BadParameter error.",
+        "If 'x' is 3 and 'y' is 5, the command should succeed without raising an error."
+      ],
+      "edge_cases": [
+        "If 'x' is not provided, the command should raise a MissingParameter error.",
+        "If 'y' is not provided, the command should raise a MissingParameter error."
+      ],
+      "files_likely_touched": [
+        "click/__init__.py",
+        "click/command.py",
+        "tests/test_command.py"
+      ],
+      "difficulty_guess": "medium"
+    }
+  },
+  {
+    "axis": "B-cross-parameter-rule",
+    "attempt": 1,
+    "accepted": false,
+    "reason": "the slug must name the capability (e.g. 'duration-type', not 'param-type')",
+    "new_names": [
+      "CrossArgumentValidator"
+    ],
+    "idea": {
+      "slug": "b-cross-argument-validation",
+      "title": "Cross-Argument Validation Rule",
+      "motivation": "Ensure that certain combinations of arguments are valid.",
+      "public_api": "class CrossArgumentValidator(BaseValidator): validate(self, param, value, ctx)",
+      "behaviour_rules": [
+        "If 'username' is provided, 'password' must also be provided",
+        "If 'email' is provided, 'phone_number' cannot be provided",
+        "If 'address' is provided, 'zip_code' must be provided"
+      ],
+      "edge_cases": [
+        "If 'username' is provided without 'password', it should fail with the message: 'Password is required when username is provided'",
+        "If 'email' is provided with 'phone_number', it should fail with the message: 'Email and phone number cannot be provided simultaneously'",
+        "If 'address' is provided without 'zip_code', it should fail with the message: 'Zip code is required when address is provided'"
+      ],
+      "files_likely_touched": [
+        "click.py",
+        "click/_validators.py"
+      ],
+      "difficulty_guess": "Medium"
+    }
+  },
+  {
+    "axis": "B-cross-parameter-rule",
+    "attempt": 2,
+    "accepted": false,
+    "reason": "too vague: give at least 3 concrete behaviour rules; give at least 2 edge cases",
+    "new_names": [],
+    "idea": {
+      "slug": "cross-parameter-validation",
+      "title": "Cross-Parameter Validation Rule",
+      "motivation": "Allow users to enforce validation rules that depend on multiple parameters.",
+      "public_api": "class CrossParamRule(click.ParamType):\n    def __init__(self, func):\n        self.func = func\n\n    def convert(self, value, param, ctx):\n        result = self.func(value, param, ctx)\n        if result is not None:\n            return result\n        raise click.BadParameter('Cross-parameter validation failed.')",
+      "behaviour_rules": [
+        "passing 'a' and '10' as separate arguments results in 'a' being converted to 'a' and '10' to '10'",
+        "passing 'a' and '10' as separate arguments fails with the message: Cross-parameter validation failed."
+      ],
+      "edge_cases": [
+        "passing 'a' as a single argument fails with the message: Cross-parameter validation failed."
+      ],
+      "files_likely_touched": [
+        "click/__init__.py",
+        "click/params.py",
+        "tests/test_params.py"
+      ],
+      "difficulty_guess": "1-2"
+    }
+  },
+  {
+    "axis": "B-cross-parameter-rule",
+    "attempt": 3,
+    "accepted": false,
+    "reason": "the slug must name the capability (e.g. 'duration-type', not 'param-type')",
+    "new_names": [
+      "CrossParameterRule",
+      "param1",
+      "param2"
+    ],
+    "idea": {
+      "slug": "cross-parameter-validation-rule",
+      "title": "Cross-parameter validation rule",
+      "motivation": "Ensure that multiple parameters interact correctly and provide a meaningful error message if they are not compatible.",
+      "public_api": "class CrossParameterRule(BaseRule): __init__(self, param1: Parameter, param2: Parameter, rule: Callable[[Parameter, Parameter], bool])",
+      "behaviour_rules": [
+        "'--param1 value1 --param2 value2' fails with the message: 'param1 and param2 must be compatible'",
+        "'--param1 value1 --param2 invalid-value' fails with the message: 'param2 must be a valid value'",
+        "'--param1 valid-value --param2 value2' is successful"
+      ],
+      "edge_cases": [
+        "'--param1 invalid-value --param2 valid-value' fails with the message: 'param1 must be a valid value'",
+        "'--param1 valid-value --param2 invalid-value' fails with the message: 'param1 and param2 must be compatible'"
+      ],
+      "files_likely_touched": [
+        "click/__init__.py",
+        "click/core.py",
+        "tests/test_rules.py"
+      ],
+      "difficulty_guess": "The implementation will involve adding a new class, modifying the parsing logic, and writing tests to ensure correctness."
+    }
+  },
+  {
+    "axis": "C-help-rendering",
+    "attempt": 0,
+    "accepted": true,
+    "reason": "novel",
+    "new_names": [
+      "MarkdownHelpRenderer"
+    ],
+    "idea": {
+      "slug": "click-help-renderer",
+      "title": "Click Help Renderer: Support for Markdown Output",
+      "motivation": "Allow users to output help in Markdown format, which can be more visually appealing and easier to read for those who prefer a more structured format.",
+      "public_api": "class MarkdownHelpRenderer(click.HelpFormatter): __init__(self, help_option: str = '--help', pager: bool = True)",
+      "behaviour_rules": [
+        "Usage: mycommand --help\noutputs the help in Markdown format.",
+        "The MarkdownHelpRenderer can be used as a custom help renderer.",
+        "If help_option is set to '--markdown-help', the help will be rendered as Markdown."
+      ],
+      "edge_cases": [
+        "If the help_option is set to '--help', the help will still be rendered in the default format.",
+        "If an invalid option is provided, it will raise a click.BadParameter exception."
+      ],
+      "files_likely_touched": [
+        "click/__init__.py",
+        "click/cli.py",
+        "click/formatter.py"
+      ],
+      "difficulty_guess": "medium"
+    }
+  },
+  {
+    "axis": "D-defaults-and-config",
+    "attempt": 0,
+    "accepted": false,
+    "reason": "adds no new public name (names in the API text already exist in click: Option); propose a feature that adds a new class, function or keyword argument",
+    "new_names": [],
+    "idea": {
+      "slug": "configurable-defaults",
+      "title": "Introduce `default_from_env` to configure default values from environment variables",
+      "motivation": "Allow users to specify environment variables as defaults for command-line options.",
+      "public_api": "class Option(Option): default_from_env: Optional[str] = None",
+      "behaviour_rules": [
+        "If `default_from_env` is specified, the option's default value is fetched from the environment variable with that name.",
+        "If the environment variable is not set, the option uses its default value as specified in `default`.",
+        "An environment variable's name is converted to lowercase before checking for its value."
+      ],
+      "edge_cases": [
+        "If `default_from_env` is set to an empty string, the option uses its default value as specified in `default`.",
+        "If `default_from_env` is set to a non-existent environment variable, the option fails with the message: `Environment variable <env_var_name> is not set.`"
+      ],
+      "files_likely_touched": [
+        "click/__init__.py",
+        "click/options.py",
+        "tests/test_options.py"
+      ],
+      "difficulty_guess": "I"
+    }
+  },
+  {
+    "axis": "D-defaults-and-config",
+    "attempt": 1,
+    "accepted": false,
+    "reason": "click already has AbstractContextManager, Context, contextmanager, pop_context in core.py (concept 'context'); pick a capability Click lacks",
+    "new_names": [
+      "ContextDefaultConfig",
+      "get_value",
+      "resolve_default",
+      "__fromstring__"
+    ],
+    "idea": {
+      "slug": "config-context-defaults",
+      "title": "Allow configuration of defaults and environment variables in Click contexts",
+      "motivation": "Provide a flexible way to set default values and environment variables for Click commands and options.",
+      "public_api": "class ContextDefaultConfig(click.Context):\n    def __init__(self, default_map=None, auto_envvar_prefix=None, *args, **kwargs):\n        super().__init__(*args, **kwargs)\n        self.default_map = default_map or {}\n        self.auto_envvar_prefix = auto_envvar_prefix or ''\n\n    def get_default(self, param):\n        default = self.default_map.get(param.name, None)\n        if default is not None:\n            return default\n\n        if param.default is not None:\n            return param.default\n\n        env_var_name = f'{self.auto_envvar_prefix}_{param.name.upper()}'.replace('-', '_')\n        if env_var_name in os.environ:\n            try:\n                return param.type(param.type.__fromstring__(os.environ[env_var_name]))\n            except (ValueError, TypeError):\n                self.fail(f'Invalid value for {param.name}: {os.environ[env_var_name]}')\n\n        raise click.MissingParameter(param.name, param.param_type)\n\n    def get_value(self, param, value):\n        default = self.get_default(param)\n        if value is not UNPROCESSED:\n            if value is None and param.default is not UNPROCESSED:\n                return default\n\n            return value\n\n        return default\n\n    def resolve_default(self, param, value):\n        default = self.get_default(param)\n        if value is UNPROCESSED:\n            return default\n\n        return value",
+      "behaviour_rules": [
+        "When a parameter is not provided by the user, it checks the context's default_map first, then the auto_envvar_prefix environment variable.",
+        "If a value is provided by the user, it uses that value.",
+        "If a value is UNPROCESSED, it uses the resolved default value."
+      ],
+      "edge_cases": [
+        "An invalid environment variable value raises a click.BadParameter with an appropriate error message.",
+        "A parameter with no default, no environment variable, and no user provided value raises a click.MissingParameter."
+      ],
+      "files_likely_touched": [
+        "click/__init__.py",
+        "click/context.py",
+        "tests/test_context.py"
+      ],
+      "difficulty_guess": "strconv"
+    }
+  },
+  {
+    "axis": "D-defaults-and-config",
+    "attempt": 2,
+    "accepted": false,
+    "reason": "the slug must name the capability (e.g. 'duration-type', not 'param-type')",
+    "new_names": [
+      "ConfigurableOption",
+      "config_key",
+      "config_section"
+    ],
+    "idea": {
+      "slug": "configurable-defaults",
+      "title": "Enable configurable default values for options",
+      "motivation": "Allow users to specify default values for options in their configuration files.",
+      "public_api": "class ConfigurableOption(click.Option): __init__(self, default=None, config=None, config_key=None, config_section=None, **kwargs)",
+      "behaviour_rules": [
+        "Option(default='default_value') defaults to 'default_value' if the config value for 'default_value' is not set",
+        "Option(config_key='config_key') uses the config value for 'config_key' if set, otherwise defaults to None",
+        "Option(config_section='section_name', config_key='key_name') uses the config value for 'key_name' in the 'section_name' if set, otherwise defaults to None"
+      ],
+      "edge_cases": [
+        "Option(config_key='nonexistent_key') fails with a message: 'Config key 'nonexistent_key' not found'",
+        "Option(config_section='nonexistent_section', config_key='key_name') fails with a message: 'Config section 'nonexistent_section' not found'"
+      ],
+      "files_likely_touched": [
+        "click/core.py",
+        "tests/test_option.py"
+      ],
+      "difficulty_guess": "moderate"
+    }
+  },
+  {
+    "axis": "D-defaults-and-config",
+    "attempt": 3,
+    "accepted": false,
+    "reason": "the slug must name the capability (e.g. 'duration-type', not 'param-type')",
+    "new_names": [
+      "ConfigurableDefault",
+      "config_path",
+      "env_var_prefix"
+    ],
+    "idea": {
+      "slug": "configurable-defaults",
+      "title": "Add a configurable default value for parameters",
+      "motivation": "Allow users to specify default values for parameters using environment variables, configuration files, and command-line flags.",
+      "public_api": "class ConfigurableDefault(click.Parameter): __init__(self, default: Any = None, config_path: str = None, env_var_prefix: str = None)",
+      "behaviour_rules": [
+        "Setting a `default` value will be used if no other source provides a value.",
+        "Setting `config_path` will look for a configuration file that defines a default value for the parameter.",
+        "Setting `env_var_prefix` will look for environment variables that start with `env_var_prefix` to set the default value."
+      ],
+      "edge_cases": [
+        "Attempting to set a default value with both `config_path` and `env_var_prefix` will result in a `BadParameter` error.",
+        "If `config_path` is provided but the file does not exist, a `FileError` will be raised."
+      ],
+      "files_likely_touched": [
+        "click/__init__.py",
+        "click/core.py",
+        "click/parser.py",
+        "tests/test_configurable_defaults.py"
+      ],
+      "difficulty_guess": "5"
+    }
+  },
+  {
+    "axis": "E-interactive-io",
+    "attempt": 0,
+    "accepted": true,
+    "reason": "novel",
+    "new_names": [
+      "InteractivePrompter",
+      "prompt_and_confirm",
+      "confirm_message",
+      "confirm_default"
+    ],
+    "idea": {
+      "slug": "interactive-prompter",
+      "title": "An interactive prompter with a confirm option",
+      "motivation": "Add a prompter that allows users to input and confirm their responses",
+      "public_api": "class InteractivePrompter(abc.ABC): prompt_and_confirm(question: str, default: Any = None, confirm_message: str = 'Confirm? ', confirm_default: bool = False) -> Any",
+      "behaviour_rules": [
+        "'Yes' converts to True",
+        "'No' converts to False",
+        "'Y' converts to True",
+        "'N' converts to False",
+        "Blank input defaults to False if confirm_default is True, otherwise it fails"
+      ],
+      "edge_cases": [
+        "'y' fails with the message: Please answer 'Yes' or 'No'",
+        "'Y' fails with the message: Please answer 'Yes' or 'No'",
+        "'n' fails with the message: Please answer 'Yes' or 'No'",
+        "'N' fails with the message: Please answer 'Yes' or 'No'",
+        "'1' fails with the message: Please answer 'Yes' or 'No'",
+        "'0' fails with the message: Please answer 'Yes' or 'No'",
+        "'Yes ' fails with the message: Please answer 'Yes' or 'No'",
+        "'No ' fails with the message: Please answer 'Yes' or 'No'"
+      ],
+      "files_likely_touched": [
+        "click/__init__.py",
+        "click/prompter.py"
+      ],
+      "difficulty_guess": "medium"
+    }
+  },
+  {
+    "axis": "F-completion-introspection",
+    "attempt": 0,
+    "accepted": false,
+    "reason": "the slug must name the capability (e.g. 'duration-type', not 'param-type')",
+    "new_names": [
+      "IntrospectionInfo",
+      "get_options",
+      "get_arguments"
+    ],
+    "idea": {
+      "slug": "completion-info",
+      "title": "Introspection and Completion for Command-Line Arguments",
+      "motivation": "Enables more detailed information and completion for command-line arguments in Click applications, facilitating better user experience and usage.",
+      "public_api": "class IntrospectionInfo:\n    def __init__(self, help: str, options: Dict[str, str], arguments: Dict[str, str])\n\n    def get_help(self) -> str:\n\n    def get_options(self) -> Dict[str, str]:\n\n    def get_arguments(self) -> Dict[str, str]:\n",
+      "behaviour_rules": [
+        "The `get_help` method returns a detailed help string for the command.",
+        "The `get_options` method returns a dictionary of options with their descriptions.",
+        "The `get_arguments` method returns a dictionary of arguments with their descriptions."
+      ],
+      "edge_cases": [
+        "If an option is missing, `get_options` returns an empty dictionary.",
+        "If an argument is missing, `get_arguments` returns an empty dictionary."
+      ],
+      "files_likely_touched": [
+        "click/__init__.py",
+        "click/cli.py",
+        "click/exceptions.py",
+        "click/types.py"
+      ],
+      "difficulty_guess": "C++"
+    }
+  },
+  {
+    "axis": "F-completion-introspection",
+    "attempt": 1,
+    "accepted": false,
+    "reason": "too vague: public_api must give real signatures with parameters",
+    "new_names": [],
+    "idea": {
+      "slug": "command-line-json",
+      "title": "Expose machine-readable structure of Click commands as JSON",
+      "motivation": "Enable developers to programmatically introspect and generate Click commands from JSON configurations.",
+      "public_api": "class JSONCommand(click.Command):\n    def to_info_dict(self) -> dict:\n        pass\n\nclass JSONGroup(click.Group):\n    def to_info_dict(self) -> dict:\n        pass",
+      "behaviour_rules": [
+        "JSONCommand() returns a dictionary with the command's name, options, and arguments",
+        "JSONGroup() returns a dictionary with the group's name, commands, and options",
+        "JSONCommand() includes the command's usage and help message as well"
+      ],
+      "edge_cases": [
+        "An invalid JSON file raises a FileNotFoundError",
+        "A JSON file without the 'commands' key raises a KeyError"
+      ],
+      "files_likely_touched": [
+        "click/__init__.py",
+        "click/command.py",
+        "click/group.py",
+        "tests/test_command.py",
+        "tests/test_group.py"
+      ],
+      "difficulty_guess": "3"
+    }
+  },
+  {
+    "axis": "F-completion-introspection",
+    "attempt": 2,
+    "accepted": false,
+    "reason": "the slug must name the capability (e.g. 'duration-type', not 'param-type')",
+    "new_names": [
+      "ShellCompletionHandler"
+    ],
+    "idea": {
+      "slug": "shell-completion-introspection",
+      "title": "Enhance Click's Shell Completion and Introspection",
+      "motivation": "Provide machine-readable structure for shell completion and introspection capabilities.",
+      "public_api": "class ShellCompletionHandler(ParamType): to_info_dict(self, ctx: Context, param: Parameter, value: Any) -> Dict[str, Any]",
+      "behaviour_rules": [
+        "'--help' with the '--completer' option outputs a JSON object describing available commands, options, and their types.",
+        "'--completer' with an invalid command or option returns an error indicating the command or option is not recognized.",
+        "'--completer' with a valid command or option provides a list of possible completions based on the command or option type."
+      ],
+      "edge_cases": [
+        "'--help' with the '--completer' option for an invalid command or option fails with a 'BadParameter' error.",
+        "'--completer' with a valid command or option but no completions available (e.g., an empty list or no type hint) returns an error indicating no completions are available."
+      ],
+      "files_likely_touched": [
+        "click/__init__.py",
+        "click/shell_completion.py"
+      ],
+      "difficulty_guess": "medium"
+    }
+  },
+  {
+    "axis": "F-completion-introspection",
+    "attempt": 3,
+    "accepted": false,
+    "reason": "the slug must name the capability (e.g. 'duration-type', not 'param-type')",
+    "new_names": [
+      "CompletionInfo"
+    ],
+    "idea": {
+      "slug": "click-completion-introspection",
+      "title": "Expose machine-readable structure for shell completion and introspection",
+      "motivation": "Provide a way to expose machine-readable structure for shell completion and introspection, allowing for better automation and integration with other tools.",
+      "public_api": "class CompletionInfo(CompletionBase): to_info_dict(self) -> dict",
+      "behaviour_rules": [
+        "'my_command --help' outputs a dictionary with keys 'name', 'description', 'options', 'arguments'",
+        "'my_command --help options' outputs a dictionary with keys 'name', 'description', 'options'",
+        "'my_command --help arguments' outputs a dictionary with keys 'name', 'description', 'arguments'"
+      ],
+      "edge_cases": [
+        "'my_command --help non_existent' fails with the message: 'Command not found'",
+        "'my_command --help options --invalid-option' fails with the message: 'Unknown option'"
+      ],
+      "files_likely_touched": [
+        "click/__init__.py",
+        "click/commands.py",
+        "click/shell_completion.py",
+        "tests/test_completion.py"
+      ],
+      "difficulty_guess": "5"
+    }
+  }
+]
